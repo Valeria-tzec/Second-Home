@@ -1,0 +1,304 @@
+/* Página del catálogo (index.html): buscador, panel de filtros y rejilla de productos */
+
+body.pagina-catalogo {
+  background: var(--fondo);
+}
+body.sin-scroll {
+  overflow: hidden;
+}
+
+.catalogo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+
+/* ---------- Buscador ---------- */
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.4rem 0.35rem 1.1rem;
+  background: var(--gris-campo);
+  border: 1.5px solid #cfcfd6;
+  border-radius: 999px;
+}
+.buscador:focus-within {
+  border-color: var(--azul);
+  background: #fff;
+}
+.buscador__icono {
+  display: grid;
+  color: var(--gris-texto);
+}
+.buscador__icono svg,
+.buscador__filtros svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+.buscador__filtros {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4a4a50;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.buscador__filtros:hover {
+  background: #e4e4e8;
+}
+.buscador__contador {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--naranja-texto);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+}
+
+.catalogo__activos {
+  margin-top: 0.85rem;
+}
+
+/* ---------- Cabecera de resultados ---------- */
+.catalogo__cuerpo {
+  margin-top: 1.25rem;
+}
+.resultados__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.resultados__titulo {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--azul);
+}
+.resultados__total {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--gris-texto);
+}
+.resultados__orden {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--gris-texto);
+}
+.resultados__orden select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gris-borde);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+/* ---------- Rejilla de productos ---------- */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+@media (min-width: 600px) {
+  .rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1.1rem;
+  }
+}
+/* En móvil (dos columnas estrechas) las insignias y los datos se hacen más pequeños */
+@media (max-width: 599px) {
+  .rejilla .tarjeta__insignias {
+    top: 0.9rem;
+    left: 0.9rem;
+    right: 0.9rem;
+  }
+  .rejilla .insignia {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.5rem;
+  }
+  .rejilla .tarjeta__meta {
+    font-size: 0.75rem;
+  }
+}
+
+/* ---------- Panel de filtros ---------- */
+.filtros {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+.filtros__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.filtros__cabecera h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--azul);
+}
+.filtros__cerrar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.filtros__cerrar:hover {
+  background: var(--gris-campo);
+}
+.filtros__cerrar svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.filtros__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.filtros__grupo legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--azul);
+}
+.filtros__precio {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+}
+.filtros__precio output {
+  font-weight: 700;
+}
+.filtros__rango {
+  width: 100%;
+  accent-color: var(--naranja);
+  cursor: pointer;
+}
+.filtros__extremos {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--gris-texto);
+}
+.filtros__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.filtros__acciones .boton {
+  padding: 0.85rem 0.5rem;
+}
+
+/* Móvil: el panel es un cajón que entra desde la derecha */
+@media (max-width: 899px) {
+  .filtros {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 200;
+    width: min(92vw, 420px);
+    padding: 1.25rem 1.25rem 1.5rem;
+    background: #fff;
+    border-radius: 1.5rem 0 0 1.5rem;
+    box-shadow: var(--sombra-fuerte);
+    overflow-y: auto;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+  .filtros--abierto {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .filtros__acciones {
+    position: sticky;
+    bottom: -1.5rem;
+    padding: 0.75rem 0 1.5rem;
+    background: #fff;
+  }
+  .filtros__fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(10, 15, 40, 0.45);
+  }
+}
+
+/* Escritorio: filtros en una columna fija a la izquierda, como en el mockup adaptativo */
+@media (min-width: 900px) {
+  .catalogo {
+    padding: 1.75rem 1.5rem;
+  }
+  .catalogo__cuerpo {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .filtros {
+    position: sticky;
+    top: calc(var(--alto-cabecera) + 1rem);
+    max-height: calc(100vh - var(--alto-cabecera) - 2rem);
+    overflow-y: auto;
+    padding: 1.25rem;
+    background: #fff;
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    gap: 1rem;
+  }
+  .filtros__cabecera h2 {
+    font-size: 1.2rem;
+  }
+  .filtros__grupo legend {
+    font-size: 0.95rem;
+  }
+  .filtros .chip {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+  }
+  .filtros__cerrar,
+  .filtros__ver,
+  .buscador__filtros,
+  .filtros__fondo {
+    display: none !important;
+  }
+  .filtros__acciones {
+    grid-template-columns: 1fr;
+  }
+  .filtros__acciones .boton {
+    padding: 0.7rem;
+    font-size: 0.9rem;
+  }
+}

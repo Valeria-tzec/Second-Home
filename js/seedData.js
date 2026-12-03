@@ -104,7 +104,7 @@ const PRODUCTOS_SEMILLA = [
     categoria: "Electrónica",
     zona: "Triana",
     etiquetaModalidad: "Donación/Regalo",
-    disponibleHasta: fechaEnDias(10),
+    disponibleHasta: fechaEnDias(4),
     estado: "Disponible",
     imagen: "img/placeholder.svg",
     fechaCreacion: fechaEnDias(-1),
@@ -150,6 +150,21 @@ const PRODUCTOS_SEMILLA = [
     estado: "Disponible",
     imagen: "img/placeholder.svg",
     fechaCreacion: fechaEnDias(-2),
+  },
+  {
+    // Anuncio ya caducado: no aparece en el catálogo (sirve para probar la baja automática)
+    id: "prod_107",
+    vendedorId: "usr_01",
+    titulo: "Perchero de pie",
+    descripcion: "De madera, con seis ganchos. Recogida en Los Remedios.",
+    precio: 5,
+    categoria: "Muebles",
+    zona: "Los Remedios",
+    etiquetaModalidad: "Disponible hasta fecha",
+    disponibleHasta: fechaEnDias(-2),
+    estado: "Disponible",
+    imagen: "img/placeholder.svg",
+    fechaCreacion: fechaEnDias(-20),
   },
 ];
 

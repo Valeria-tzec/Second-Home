@@ -33,7 +33,7 @@ function iniciarSesionEstudiante(nombre, correo) {
     return {
       ok: false,
       error:
-        "Esta cuenta es de administrador. Usa <<Ingresar como administrador>>.",
+        "Esta cuenta es de administrador. Usa «Ingresar como administrador».",
     };
   }
 
