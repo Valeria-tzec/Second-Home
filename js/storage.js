@@ -39,8 +39,7 @@ function generarId(prefijo) {
   );
 }
 
-// Inicialización
-// copia la semilla solo la primera vez
+
 function inicializarDatos() {
   if (leer(CLAVES.iniciado, false)) return;
   guardar(CLAVES.catalogos, CATALOGOS_SEMILLA);
@@ -48,11 +47,9 @@ function inicializarDatos() {
   guardar(CLAVES.productos, PRODUCTOS_SEMILLA);
   guardar(CLAVES.mensajes, MENSAJES_SEMILLA);
 
-  // no se guarda sesión aquí, nadie está logueado hasta que pase por login.html
   guardar(CLAVES.iniciado, true);
 }
 
-//esto solo borra lo de SecondHome, no localStorage.clear()
 function reiniciarDatos() {
   Object.values(CLAVES).forEach((c) => localStorage.removeItem(c));
   inicializarDatos();
@@ -106,7 +103,7 @@ function cerrarSesion() {
 function agregarProducto(producto) {
   const lista = obtenerProductos();
   producto.id = generarId("prod");
-  producto.fechaCreacion = new Date().toISOString().slice(0, 10);
+  producto.fechaCreacion = fechaLocalISO();
   producto.estado = "Disponible";
   lista.push(producto);
   return guardarProductos(lista) ? producto : null;
@@ -126,13 +123,12 @@ function eliminarProducto(id) {
   );
 }
 
-//estado de producto
 function cambiarEstadoProducto(productoId, nuevoEstado, usuarioId) {
   const producto = obtenerProductoPorId(productoId);
 
   const usuario = obtenerUsuarioPorId(usuarioId);
 
-  if (!producto || usuario) return false;
+  if (!producto || !usuario) return false;
 
   const esDueno = producto.vendedorId === usuario.id;
   const esAdmin = usuario.rol === "administrador";
@@ -143,6 +139,47 @@ function cambiarEstadoProducto(productoId, nuevoEstado, usuarioId) {
   return actualizarProducto(productoId, {
     estado: nuevoEstado,
   });
+}
+
+// Caducidad
+// Fecha de hoy en formato AAAA-MM-DD según la hora local (toISOString usa UTC
+// y de madrugada en España devolvería el día anterior)
+function fechaLocalISO(fecha = new Date()) {
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return `${anio}-${mes}-${dia}`;
+}
+
+// Un anuncio caduca el día siguiente a su fecha "disponibleHasta"
+function estaCaducado(producto) {
+  return Boolean(producto.disponibleHasta) && producto.disponibleHasta < fechaLocalISO();
+}
+
+// Días que faltan para que caduque (0 = caduca hoy). null si no tiene fecha
+function diasParaCaducar(producto) {
+  if (!producto.disponibleHasta) return null;
+  const hoy = new Date(fechaLocalISO() + "T00:00:00");
+  const limite = new Date(producto.disponibleHasta + "T00:00:00");
+  return Math.round((limite - hoy) / 86400000);
+}
+
+const DIAS_SE_VAN_PRONTO = 7;
+
+function seVaPronto(producto) {
+  const dias = diasParaCaducar(producto);
+  return producto.estado === "Disponible" && dias !== null && dias >= 0 && dias <= DIAS_SE_VAN_PRONTO;
+}
+
+// Baja automática: los anuncios caducados se ocultan del catálogo pero se
+// conservan en LocalStorage para que el administrador pueda supervisarlos y
+// el vendedor pueda renovar la fecha desde "Mis anuncios"
+function obtenerProductosCatalogo() {
+  return obtenerProductos().filter((producto) => !estaCaducado(producto));
+}
+
+function obtenerProductosCaducados() {
+  return obtenerProductos().filter(estaCaducado);
 }
 
 // Mensajes
