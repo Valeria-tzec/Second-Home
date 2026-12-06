@@ -1,5 +1,3 @@
-// Datos iniciales de prueba para poblar LocalStorage
-
 function fechaEnDias(dias) {
   const f = new Date();
   f.setDate(f.getDate() + dias);
@@ -45,7 +43,7 @@ const USUARIOS_SEMILLA = [
   },
   {
     id: "usr_02",
-    nombre: "Helena Gómez",
+    nombre: "Helena Gomez",
     correo: "helena@alu.upo.es",
     password: "demo123",
     universidad: "Universidad Pablo de Olavide",
@@ -69,7 +67,7 @@ const PRODUCTOS_SEMILLA = [
   {
     id: "prod_101",
     vendedorId: "usr_01",
-    titulo: "Escritorio y silla ergonómica",
+    titulo: "Escritorio y silla ergónica",
     descripcion: "En perfecto estado, los usé solo un cuatrimestre.",
     precio: 25,
     categoria: "Muebles",
@@ -152,7 +150,6 @@ const PRODUCTOS_SEMILLA = [
     fechaCreacion: fechaEnDias(-2),
   },
   {
-    // Anuncio ya caducado: no aparece en el catálogo (sirve para probar la baja automática)
     id: "prod_107",
     vendedorId: "usr_01",
     titulo: "Perchero de pie",
