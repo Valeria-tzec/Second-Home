@@ -1,5 +1,3 @@
-//Funciones para leer y guardar en LocalStorage
-
 const CLAVES = {
   catalogos: "sh_catalogos",
   usuarios: "sh_usuarios",
@@ -39,7 +37,6 @@ function generarId(prefijo) {
   );
 }
 
-
 function inicializarDatos() {
   if (leer(CLAVES.iniciado, false)) return;
   guardar(CLAVES.catalogos, CATALOGOS_SEMILLA);
@@ -59,7 +56,6 @@ function obtenerCatalogos() {
   return leer(CLAVES.catalogos, CATALOGOS_SEMILLA);
 }
 
-//usuarios
 function obtenerUsuarios() {
   return leer(CLAVES.usuarios, []);
 }
@@ -67,7 +63,6 @@ function guardarUsuarios(lista) {
   return guardar(CLAVES.usuarios, lista);
 }
 
-//productos
 function obtenerProductos() {
   return leer(CLAVES.productos, []);
 }
@@ -75,7 +70,6 @@ function guardarProductos(lista) {
   return guardar(CLAVES.productos, lista);
 }
 
-//mensajes
 function obtenerMensajes() {
   return leer(CLAVES.mensajes, []);
 }
@@ -141,9 +135,6 @@ function cambiarEstadoProducto(productoId, nuevoEstado, usuarioId) {
   });
 }
 
-// Caducidad
-// Fecha de hoy en formato AAAA-MM-DD según la hora local (toISOString usa UTC
-// y de madrugada en España devolvería el día anterior)
 function fechaLocalISO(fecha = new Date()) {
   const anio = fecha.getFullYear();
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
@@ -151,12 +142,10 @@ function fechaLocalISO(fecha = new Date()) {
   return `${anio}-${mes}-${dia}`;
 }
 
-// Un anuncio caduca el día siguiente a su fecha "disponibleHasta"
 function estaCaducado(producto) {
   return Boolean(producto.disponibleHasta) && producto.disponibleHasta < fechaLocalISO();
 }
 
-// Días que faltan para que caduque (0 = caduca hoy). null si no tiene fecha
 function diasParaCaducar(producto) {
   if (!producto.disponibleHasta) return null;
   const hoy = new Date(fechaLocalISO() + "T00:00:00");
@@ -171,9 +160,6 @@ function seVaPronto(producto) {
   return producto.estado === "Disponible" && dias !== null && dias >= 0 && dias <= DIAS_SE_VAN_PRONTO;
 }
 
-// Baja automática: los anuncios caducados se ocultan del catálogo pero se
-// conservan en LocalStorage para que el administrador pueda supervisarlos y
-// el vendedor pueda renovar la fecha desde "Mis anuncios"
 function obtenerProductosCatalogo() {
   return obtenerProductos().filter((producto) => !estaCaducado(producto));
 }
@@ -181,8 +167,6 @@ function obtenerProductosCatalogo() {
 function obtenerProductosCaducados() {
   return obtenerProductos().filter(estaCaducado);
 }
-
-// Mensajes
 
 function obtenerConversacion(productoId, compradorId) {
   return obtenerMensajes()
@@ -202,12 +186,10 @@ function agregarMensaje(mensaje) {
   return guardarMensajes(lista) ? mensaje : null;
 }
 
-// Imágenes
 function rutaImagen(imagen) {
   return imagen ? imagen : "img/placeholder.svg";
 }
 
-//login
 function obtenerRecordado() {
   return leer(CLAVES.recordar, null);
 }

@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- Catálogo principal y filtros -->
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -12,7 +11,6 @@
   </head>
   <body class="pagina-catalogo">
     <main class="catalogo">
-      <!-- Buscador (RF07) -->
       <div class="buscador" role="search">
         <label for="buscar" class="solo-lector">Buscar anuncios</label>
         <span class="buscador__icono" data-icono="buscar"></span>
@@ -35,11 +33,9 @@
         </button>
       </div>
 
-      <!-- Filtros aplicados, cada uno con su botón para quitarlo -->
       <div class="chips catalogo__activos" id="filtros-activos" aria-label="Filtros aplicados"></div>
 
       <div class="catalogo__cuerpo">
-        <!-- Panel de filtros (RF03): cajón lateral en móvil, columna fija en escritorio -->
         <form id="panel-filtros" class="filtros" aria-labelledby="titulo-filtros" novalidate>
           <div class="filtros__cabecera">
             <button type="button" id="cerrar-filtros" class="filtros__cerrar" aria-label="Cerrar filtros">
@@ -78,7 +74,6 @@
           </div>
         </form>
 
-        <!-- Resultados -->
         <section class="resultados" aria-labelledby="titulo-resultados">
           <div class="resultados__cabecera">
             <h1 id="titulo-resultados" class="resultados__titulo">
@@ -86,7 +81,6 @@
             </h1>
             <label class="resultados__orden">
               <span>Ordenar por</span>
-              <!-- RF08 -->
               <select id="orden">
                 <option value="recientes">Más recientes</option>
                 <option value="precio-asc">Precio: menor a mayor</option>

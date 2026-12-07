@@ -1,5 +1,3 @@
-/* Página del catálogo (index.html): buscador, panel de filtros y rejilla de productos */
-
 body.pagina-catalogo {
   background: var(--fondo);
 }
@@ -13,7 +11,6 @@ body.sin-scroll {
   padding: 1.25rem 1rem;
 }
 
-/* ---------- Buscador ---------- */
 .buscador {
   display: flex;
   align-items: center;
@@ -79,7 +76,6 @@ body.sin-scroll {
   margin-top: 0.85rem;
 }
 
-/* ---------- Cabecera de resultados ---------- */
 .catalogo__cuerpo {
   margin-top: 1.25rem;
 }
@@ -117,7 +113,6 @@ body.sin-scroll {
   cursor: pointer;
 }
 
-/* ---------- Rejilla de productos ---------- */
 .rejilla {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -129,7 +124,6 @@ body.sin-scroll {
     gap: 1.1rem;
   }
 }
-/* En móvil (dos columnas estrechas) las insignias y los datos se hacen más pequeños */
 @media (max-width: 599px) {
   .rejilla .tarjeta__insignias {
     top: 0.9rem;
@@ -145,7 +139,6 @@ body.sin-scroll {
   }
 }
 
-/* ---------- Panel de filtros ---------- */
 .filtros {
   display: grid;
   align-content: start;
@@ -220,7 +213,6 @@ body.sin-scroll {
   padding: 0.85rem 0.5rem;
 }
 
-/* Móvil: el panel es un cajón que entra desde la derecha */
 @media (max-width: 899px) {
   .filtros {
     position: fixed;
@@ -256,7 +248,6 @@ body.sin-scroll {
   }
 }
 
-/* Escritorio: filtros en una columna fija a la izquierda, como en el mockup adaptativo */
 @media (min-width: 900px) {
   .catalogo {
     padding: 1.75rem 1.5rem;

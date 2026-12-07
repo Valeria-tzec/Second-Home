@@ -1,5 +1,3 @@
-// Datos iniciales de prueba para poblar LocalStorage
-
 function fechaEnDias(dias) {
   const f = new Date();
   f.setDate(f.getDate() + dias);
@@ -152,7 +150,6 @@ const PRODUCTOS_SEMILLA = [
     fechaCreacion: fechaEnDias(-2),
   },
   {
-    // Anuncio ya caducado: no aparece en el catálogo (sirve para probar la baja automática)
     id: "prod_107",
     vendedorId: "usr_01",
     titulo: "Perchero de pie",
