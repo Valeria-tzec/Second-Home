@@ -1,3 +1,4 @@
+//Validación de correo institucional y cambio de usuario
 const REGEX_CORREO = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
 
 function esCorreoInstitucional(correo) {
@@ -8,6 +9,10 @@ function esCorreoInstitucional(correo) {
   );
 }
 
+// acciones de sesión
+
+//si el correo existe, entra; si no, se crea el usuario
+
 function iniciarSesionEstudiante(nombre, correo) {
   nombre = nombre.trim();
   correo = correo.trim().toLowerCase();
@@ -16,7 +21,8 @@ function iniciarSesionEstudiante(nombre, correo) {
     return { ok: false, error: "Escribe tu nombre completo." };
   if (!esCorreoInstitucional(correo)) {
     return {
-      ok: false, error: "Usa tu correo institucional universitario (nombre@alum.uses).",
+      ok: false,
+      error: "Usa tu correo institucional universitario (nombre@alum.us.es).",
     };
   }
 
@@ -25,7 +31,8 @@ function iniciarSesionEstudiante(nombre, correo) {
 
   if (usuario && usuario.rol === "administrador") {
     return {
-      ok: false, error:
+      ok: false,
+      error:
         "Esta cuenta es de administrador. Usa «Ingresar como administrador».",
     };
   }
@@ -60,7 +67,8 @@ function iniciarSesionAdmin(correo, password) {
   );
   if (!admin)
     return {
-      ok: false, error: "Correo o contraseña de administrador incorrectos.",
+      ok: false,
+      error: "Correo o contraseña de administrador incorrectos.",
     };
   establecerUsuarioActivo(admin.id);
   return { ok: true, usuario: admin };
@@ -83,4 +91,66 @@ function requerirSesion() {
 function cerrarSesionYSalir() {
   cerrarSesion();
   window.location.href = "login.html";
+}
+
+const formEstudiante = document.getElementById("form-estudiante");
+
+if (formEstudiante) {
+  inicializarDatos();
+
+  const formAdmin = document.getElementById("form-admin");
+  const inputCorreo = document.getElementById("correo");
+  const inputNombre = document.getElementById("nombre");
+  const checkRecordar = document.getElementById("recordar");
+
+  const recordado = obtenerRecordado();
+  if (recordado) {
+    inputCorreo.value = recordado.correo;
+    inputNombre.value = recordado.nombre;
+    checkRecordar.checked = true;
+  }
+
+  formEstudiante.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const resultado = iniciarSesionEstudiante(
+      inputNombre.value,
+      inputCorreo.value,
+    );
+    if (!resultado.ok) return mostrarNotificacion(resultado.error, "error");
+
+    if (checkRecordar.checked) {
+      guardarRecordado({
+        nombre: resultado.usuario.nombre,
+        correo: resultado.usuario.correo,
+      });
+    } else {
+      olvidarRecordado();
+    }
+    window.location.href = "index.html";
+  });
+
+  formAdmin.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const resultado = iniciarSesionAdmin(
+      document.getElementById("correo-admin").value,
+      document.getElementById("password-admin").value,
+    );
+    if (!resultado.ok) return mostrarNotificacion(resultado.error, "error");
+    window.location.href = "index.html";
+  });
+
+  document.querySelectorAll("[data-alternar-login]").forEach((enlace) => {
+    enlace.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      formEstudiante.hidden = !formEstudiante.hidden;
+      formAdmin.hidden = !formAdmin.hidden;
+    });
+  });
+
+  document.querySelectorAll("[data-usuario]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      cambiarUsuarioDemo(boton.dataset.usuario);
+      window.location.href = "index.html";
+    });
+  });
 }

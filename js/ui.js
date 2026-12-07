@@ -1,3 +1,7 @@
+// Utilidades de interfaz compartidas: avisos, formato, iconos y la cabecera/navegación común
+
+// ---------- Avisos emergentes (RF10) ----------
+//funcion que busca o creo el contenedor donde se apilan los avisos
 function mostrarNotificacion(mensaje, tipo = "exito") {
   let contenedor = document.getElementById("notificaciones");
   if (!contenedor) {
@@ -15,10 +19,14 @@ function mostrarNotificacion(mensaje, tipo = "exito") {
   setTimeout(() => aviso.remove(), 3000);
 }
 
+// Guarda un aviso para mostrarlo en la siguiente página (p. ej. "Anuncio publicado
+// con éxito" justo antes de redirigir al catálogo). Se usa sessionStorage porque
+// el aviso solo tiene que sobrevivir a una recarga.
 function notificarAlCargar(mensaje, tipo = "exito") {
   try {
     sessionStorage.setItem("sh_aviso", JSON.stringify({ mensaje, tipo }));
   } catch {
+    // si sessionStorage no está disponible simplemente no se muestra
   }
 }
 
@@ -28,9 +36,12 @@ function mostrarNotificacionPendiente() {
     sessionStorage.removeItem("sh_aviso");
     if (aviso) mostrarNotificacion(aviso.mensaje, aviso.tipo);
   } catch {
+    // nada pendiente
   }
 }
 
+// ---------- Formato ----------
+// Evita que un título o descripción escrito por un usuario se interprete como HTML
 function escaparHTML(texto) {
   return String(texto ?? "")
     .replaceAll("&", "&amp;")
@@ -45,10 +56,11 @@ function formatearPrecio(precio) {
   return numero > 0 ? "€" + numero.toFixed(2) : "Gratis";
 }
 
+// "2026-12-20" -> "20/12/26" (formato de los mockups)
 function formatearFecha(fechaISO) {
   if (!fechaISO) return "";
   const [anio, mes, dia] = fechaISO.slice(0, 10).split("-");
-  return `${Number(dia)}/${Number(mes)}/${anio.slice(2)};
+  return `${Number(dia)}/${Number(mes)}/${anio.slice(2)}`;
 }
 
 function iniciales(nombre) {
@@ -60,6 +72,7 @@ function iniciales(nombre) {
     .join("");
 }
 
+// Quita tildes y pasa a minúsculas para que "electronica" encuentre "Electrónica"
 function normalizarTexto(texto) {
   return String(texto ?? "")
     .normalize("NFD")
@@ -67,6 +80,7 @@ function normalizarTexto(texto) {
     .toLowerCase();
 }
 
+// ---------- Iconos (SVG en línea, heredan el color del texto) ----------
 const ICONOS = {
   inicio: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   etiqueta:
@@ -89,12 +103,14 @@ function icono(nombre) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`;
 }
 
+// Rellena los elementos del HTML marcados con data-icono="nombre"
 function pintarIconos(raiz = document) {
   raiz.querySelectorAll("[data-icono]").forEach((elemento) => {
     elemento.innerHTML = icono(elemento.dataset.icono);
   });
 }
 
+// ---------- Cabecera y navegación común ----------
 const PAGINAS = [
   { clave: "catalogo", href: "index.html", texto: "Catálogo", icono: "inicio" },
   { clave: "mis-anuncios", href: "mis-anuncios.html", texto: "Mis anuncios", icono: "etiqueta" },
@@ -107,6 +123,8 @@ function marcarActual(clave, paginaActiva) {
   return clave === paginaActiva ? ' aria-current="page"' : "";
 }
 
+// Pinta la cabecera azul y la barra inferior en cualquier página con sesión.
+// Uso: const usuario = montarLayout("catalogo");
 function montarLayout(paginaActiva) {
   const usuario = requerirSesion();
   if (!usuario) return null;
@@ -125,8 +143,8 @@ function montarLayout(paginaActiva) {
     .filter((u) => u.id !== usuario.id)
     .map(
       (u) => `
-      <button type="button" class="menu-usuario__opcion" data-cambiar-usuario="${espararHTML(u.id)}">
-        ${espararHTML(u.nombre)} <small>· ${u.rol === "administrador" ? "Administrador" : "Estudiante"}</small>
+      <button type="button" class="menu-usuario__opcion" data-cambiar-usuario="${escaparHTML(u.id)}">
+        ${escaparHTML(u.nombre)} <small>· ${u.rol === "administrador" ? "Administrador" : "Estudiante"}</small>
       </button>`,
     )
     .join("");
@@ -148,14 +166,14 @@ function montarLayout(paginaActiva) {
       </nav>
       <div class="menu-usuario">
         <button type="button" class="avatar" aria-haspopup="true" aria-expanded="false"
-          aria-controls="menu-usuario-panel" title="${espararHTML(usuario.nombre)}">
-          <span aria-hidden="true">${espararHTML(iniciales(usuario.nombre))}</span>
-          <span class="solo-lector">Menú de ${espararHTML(usuario.nombre)}</span>
+          aria-controls="menu-usuario-panel" title="${escaparHTML(usuario.nombre)}">
+          <span aria-hidden="true">${escaparHTML(iniciales(usuario.nombre))}</span>
+          <span class="solo-lector">Menú de ${escaparHTML(usuario.nombre)}</span>
         </button>
         <div class="menu-usuario__panel" id="menu-usuario-panel" hidden>
           <div class="menu-usuario__quien">
-            <strong>${espararHTML(usuario.nombre)}</strong>
-            <span>${espararHTML(usuario.correo)}</span>
+            <strong>${escaparHTML(usuario.nombre)}</strong>
+            <span>${escaparHTML(usuario.correo)}</span>
           </div>
           <a class="menu-usuario__opcion" href="perfil.html">Mi perfil</a>
           ${esAdmin ? '<a class="menu-usuario__opcion" href="admin.html">Panel de administración</a>' : ""}
