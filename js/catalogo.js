@@ -1,3 +1,6 @@
+// Catálogo: renderizado de productos, filtros, búsqueda, orden y caducidad
+// RF03 (filtrado doble), RF04 (estados y caducidad), RF07 (búsqueda), RF08 (orden)
+
 const PRECIO_SIN_LIMITE = 50;
 const SE_VAN_PRONTO = "Se van pronto";
 
@@ -9,6 +12,8 @@ const FILTROS_INICIALES = {
   precioMax: PRECIO_SIN_LIMITE,
   orden: "recientes",
 };
+
+// ---------- Lógica de filtrado (sin DOM) ----------
 
 function cumpleFiltros(producto, f) {
   if (f.zona && producto.zona !== f.zona) return false;
@@ -24,6 +29,8 @@ function cumpleFiltros(producto, f) {
     return false;
   }
 
+  // Búsqueda por texto libre: todas las palabras deben aparecer en el título, la
+  // descripción o la categoría (así "cocina" también encuentra el microondas)
   if (f.texto.trim()) {
     const contenido = normalizarTexto(
       [producto.titulo, producto.descripcion, producto.categoria].join(" "),
@@ -45,6 +52,7 @@ function filtrarYOrdenar(productos, f) {
   return productos
     .filter((producto) => cumpleFiltros(producto, f))
     .sort((a, b) => {
+      // Los vendidos siempre al final, aunque se ordene por precio
       const aVendido = a.estado === "Vendido";
       const bVendido = b.estado === "Vendido";
       if (aVendido !== bVendido) return aVendido ? 1 : -1;
@@ -56,6 +64,8 @@ function contarFiltrosActivos(f) {
   return [f.zona, f.categoria, f.modalidad, f.precioMax < PRECIO_SIN_LIMITE].filter(Boolean).length;
 }
 
+// ---------- Plantillas ----------
+
 function textoSeVaPronto(producto) {
   const dias = diasParaCaducar(producto);
   if (dias === 0) return "Último día";
@@ -66,6 +76,7 @@ function tarjetaHTML(producto) {
   const vendido = producto.estado === "Vendido";
   const insignias = [];
 
+  // "Disponible hasta fecha" no se muestra como insignia porque la fecha ya aparece en la tarjeta
   if (producto.etiquetaModalidad && producto.etiquetaModalidad !== "Disponible hasta fecha") {
     insignias.push(`<span class="insignia">${escaparHTML(producto.etiquetaModalidad)}</span>`);
   }
@@ -92,6 +103,7 @@ function tarjetaHTML(producto) {
     </a>`;
 }
 
+// Botones de opción única: el primero ("Todas…") deja el filtro vacío
 function chipsHTML(opciones, valorActual, textoTodas) {
   return [{ valor: "", texto: textoTodas }, ...opciones.map((o) => ({ valor: o, texto: o }))]
     .map(
@@ -100,6 +112,8 @@ function chipsHTML(opciones, valorActual, textoTodas) {
     )
     .join("");
 }
+
+// ---------- Página ----------
 
 const usuarioCatalogo = document.querySelector(".pagina-catalogo") ? montarLayout("catalogo") : null;
 
@@ -132,10 +146,12 @@ if (usuarioCatalogo) {
     vacioTodo: document.getElementById("vacio-todo"),
   };
 
+  // Los filtros se recuerdan durante la sesión para no perderlos al volver de un producto
   let filtros = { ...FILTROS_INICIALES };
   try {
     filtros = { ...filtros, ...JSON.parse(sessionStorage.getItem("sh_filtros") || "{}") };
   } catch {
+    // filtros por defecto
   }
 
   function cambiarFiltros(cambios) {
@@ -143,7 +159,8 @@ if (usuarioCatalogo) {
     try {
       sessionStorage.setItem("sh_filtros", JSON.stringify(filtros));
     } catch {
-  }
+      // sin sessionStorage los filtros solo duran hasta recargar
+    }
     renderizar();
   }
 
@@ -187,7 +204,7 @@ if (usuarioCatalogo) {
   }
 
   function renderizarResultados() {
-    const visibles = obtenerProductosCatalogo();
+    const visibles = obtenerProductosCatalogo(); // ya sin caducados
     const resultados = filtrarYOrdenar(visibles, filtros);
     const disponibles = resultados.filter((p) => p.estado !== "Vendido").length;
 
@@ -211,6 +228,8 @@ if (usuarioCatalogo) {
   }
 
   function renderizar() {
+    // Los chips se vuelven a pintar: se recuerda cuál tenía el foco para devolvérselo
+    // y que la navegación con teclado no salte al principio de la página
     const enfocado = document.activeElement;
     const grupo = enfocado?.closest?.("#panel-filtros .chips")?.id;
     const valor = enfocado?.dataset?.valor;
@@ -224,6 +243,7 @@ if (usuarioCatalogo) {
     }
   }
 
+  // ----- Cajón de filtros en móvil -----
   function abrirPanel(abierto) {
     el.panel.classList.toggle("filtros--abierto", abierto);
     el.fondo.hidden = !abierto;
@@ -233,10 +253,12 @@ if (usuarioCatalogo) {
     else el.abrir.focus();
   }
 
+  // ----- Eventos -----
   el.buscar.addEventListener("input", () => cambiarFiltros({ texto: el.buscar.value }));
   el.orden.addEventListener("change", () => cambiarFiltros({ orden: el.orden.value }));
   el.precio.addEventListener("input", () => cambiarFiltros({ precioMax: Number(el.precio.value) }));
 
+  // Un solo listener por grupo de chips (delegación de eventos)
   [
     [el.zona, "zona"],
     [el.categoria, "categoria"],
@@ -267,6 +289,7 @@ if (usuarioCatalogo) {
     if (evento.key === "Escape" && el.panel.classList.contains("filtros--abierto")) abrirPanel(false);
   });
 
+  // Si una foto no carga, se muestra la imagen por defecto
   el.rejilla.addEventListener(
     "error",
     (evento) => {
@@ -279,6 +302,7 @@ if (usuarioCatalogo) {
     true,
   );
 
+  // Si se publica o edita algo en otra pestaña, el catálogo se actualiza solo
   window.addEventListener("storage", (evento) => {
     if (evento.key === CLAVES.productos) renderizar();
   });
