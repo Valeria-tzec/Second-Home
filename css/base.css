@@ -1,12 +1,9 @@
-/* Estilos base compartidos por todas las páginas: variables, reset y tipografía */
-
 :root {
-  /* Paleta de SecondHome (el azul coincide con el fondo de img/logo_fondoazul.png) */
   --azul: #1a3fc3;
   --azul-oscuro: #142f94;
   --azul-claro: #eef1fc;
   --naranja: #ff6347;
-  --naranja-texto: #d63c22; /* naranja con contraste suficiente para texto sobre blanco */
+  --naranja-texto: #d63c22;
   --gris-campo: #f3f3f5;
   --gris-borde: #e2e2e6;
   --gris-texto: #6b6b73;
@@ -57,13 +54,11 @@ a {
   color: var(--azul);
 }
 
-/* Foco visible para quien navega con teclado */
 :focus-visible {
   outline: 3px solid var(--naranja);
   outline-offset: 2px;
 }
 
-/* Oculta texto visualmente pero lo deja para lectores de pantalla */
 .solo-lector {
   position: absolute;
   width: 1px;

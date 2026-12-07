@@ -1,4 +1,3 @@
-//Validación de correo institucional y cambio de usuario
 const REGEX_CORREO = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
 
 function esCorreoInstitucional(correo) {
@@ -8,10 +7,6 @@ function esCorreoInstitucional(correo) {
     (d) => dominio === d || dominio.endsWith("." + d),
   );
 }
-
-// acciones de sesión
-
-//si el correo existe, entra; si no, se crea el usuario
 
 function iniciarSesionEstudiante(nombre, correo) {
   nombre = nombre.trim();
