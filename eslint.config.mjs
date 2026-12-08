@@ -1,7 +1,5 @@
 import js from "@eslint/js";
 
-// Los scripts se cargan con <script> normales y comparten variables globales
-// entre archivos (seedData.js -> storage.js -> ui.js -> auth.js -> página).
 export default [
   js.configs.recommended,
   {
@@ -56,6 +54,16 @@ export default [
         requerirSesion: "readonly",
         cambiarUsuarioDemo: "readonly",
         cerrarSesionYSalir: "readonly",
+        comprimirImagen: "readonly",
+        URL: "readonly",
+        URLSearchParams: "readonly",
+        Image: "readonly",
+        obtenerProductos: "readonly",
+        obtenerProductosPorID: "readonly",
+        agregarProducto: "readonly",
+        actualizarProducto: "readonly",
+        eliminarProducto: "readonly",
+        cambiarEstadoProducto: "readonly",
       },
     },
     rules: {
