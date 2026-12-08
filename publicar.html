@@ -1,1 +1,89 @@
-<!-- Formulario para crear/editar anuncios -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Publicar anuncio | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/publicar.css" />
+  </head>
+  <body class="pagina-publicar">
+    <main class="publicar">
+      <h1 id="titulo-pagina" class="publicar__titulo">Publicar un anuncio</h1>
+
+      <form id="form-anuncio" class="formulario" novalidate>
+        <div class="campo">
+          <span class="campo__etiqueta">Foto del producto</span>
+          <label for="foto" class="foto">
+            <img id="foto-vista" class="foto__vista" alt="Vista previa de la foto" hidden />
+            <span id="foto-texto" class="foto__texto">Subir foto</span>
+          </label>
+          <input id="foto" type="file" accept="image/*" class="solo-lector" />
+          <p id="foto-info" class="campo__ayuda" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="titulo" class="campo__etiqueta">Título</label>
+          <input id="titulo" type="text" maxlength="60" placeholder="Ej. Microondas y juego de sartenes" />
+        </div>
+
+        <div class="formulario__fila">
+          <div class="campo">
+            <label for="precio" class="campo__etiqueta">Precio (€)</label>
+            <input id="precio" type="number" min="0" step="0.5" placeholder="15" />
+          </div>
+          <div class="campo">
+            <label for="disponible-hasta" class="campo__etiqueta">Disponible hasta</label>
+            <input id="disponible-hasta" type="date" />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="descripcion" class="campo__etiqueta">Descripción</label>
+          <textarea id="descripcion" rows="4" maxlength="400" placeholder="Estado, medidas, dónde recogerlo…"></textarea>
+        </div>
+
+        <div class="formulario__fila">
+          <div class="campo">
+            <label for="categoria" class="campo__etiqueta">Categoría</label>
+            <select id="categoria"></select>
+          </div>
+          <div class="campo">
+            <label for="zona" class="campo__etiqueta">Ubicación</label>
+            <select id="zona"></select>
+          </div>
+        </div>
+
+        <div class="formulario__fila">
+          <div class="campo">
+            <label for="modalidad" class="campo__etiqueta">Modalidad</label>
+            <select id="modalidad"></select>
+          </div>
+          <fieldset id="grupo-estado" class="campo estado" hidden>
+            <legend class="campo__etiqueta">Estado</legend>
+            <div class="estado__opciones">
+              <label><input type="radio" name="estado" value="Disponible" /> Disponible</label>
+              <label><input type="radio" name="estado" value="Vendido" /> Vendido</label>
+            </div>
+          </fieldset>
+        </div>
+
+        <p id="error-formulario" class="formulario__error" role="alert"></p>
+
+        <div class="formulario__acciones">
+          <a id="cancelar" href="index.html" class="boton boton--secundario">Cancelar</a>
+          <button id="enviar" type="submit" class="boton boton--principal">Publicar anuncio</button>
+        </div>
+      </form>
+    </main>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/imagenes.js"></script>
+    <script src="js/publicar.js"></script>
+  </body>
+</html>
