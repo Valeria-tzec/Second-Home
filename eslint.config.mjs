@@ -59,7 +59,7 @@ export default [
         URLSearchParams: "readonly",
         Image: "readonly",
         obtenerProductos: "readonly",
-        obtenerProductoPorID: "readonly",
+        obtenerProductoPorId: "readonly",
         agregarProducto: "readonly",
         actualizarProducto: "readonly",
         eliminarProducto: "readonly",
