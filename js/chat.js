@@ -240,3 +240,183 @@ function formularioHTML(conversacion, mensajes, usuario) {
       <button type="submit" class="conversacion__enviar" aria-label="Enviar mensaje">${icono("enviar")}</button>
     </form>`;
 }
+
+/* -- Página -- */
+
+const usuarioChat = document.querySelector(".pagina-mensajes")
+  ? montarLayout("mensajes")
+  : null;
+
+if (usuarioChat) {
+  const el = {
+    total: document.getElementById("total-conversaciones"),
+    buscar: document.getElementById("buscar-conversacion"),
+    filtros: document.getElementById("filtro-rol"),
+    lista: document.getElementById("lista-conversaciones"),
+    vacia: document.getElementById("bandeja-vacia"),
+    vaciaTitulo: document.getElementById("bandeja-vacia-titulo"),
+    vaciaTexto: document.getElementById("bandeja-vacia-texto"),
+    vaciaBoton: document.getElementById("bandeja-vacia-boton"),
+    conversacion: document.getElementById("conversacion"),
+  };
+  const estadoBandeja = { texto: "", rol: "todos" };
+  const abierta = resolverConversacion(usuarioChat);
+
+  //al abrir la conversación se marcan los mensajes como leído
+  if (abierta && !abierta.error) {
+    marcarConversacionLeida(
+      abierta.productoId,
+      abierta.compradorId,
+      usuarioChat.id,
+    );
+    actualizarGloboMensajes(usuarioChat.id);
+  }
+
+  function renderizarBandeja() {
+    const todas = obtenerConversacionesDeUsuario(usuarioChat.id);
+    const visibles = todas.filter(
+      (c) =>
+        (estadoBandeja.rol === "todos" || c.rol === estadoBandeja.rol) &&
+        coincideBusqueda(c, usuarioChat, estadoBandeja.texto),
+    );
+
+    el.total.textContent = `${todas.length} ${todas.length === 1 ? "conversación" : "conversaciones"}`;
+    el.lista.innerHTML = visibles
+      .map((c) => {
+        const activa =
+          abierta &&
+          c.productoId === abierta.productoId &&
+          c.compradorId === abierta.compradorId;
+        return itemConversacionHTML(c, usuarioChat, activa);
+      })
+      .join("");
+
+    // sin ninguna conversación no se muestra buscador ni filtro
+    el.buscar.parentElement.hidden = todas.length === 0;
+    el.filtros.hidden = todas.length === 0;
+    el.vacia.hidden = visibles.length > 0;
+    if (todas.length === 0) {
+      el.vaciaTitulo.textContent = "Aún no tienes conversaciones";
+      el.vaciaTexto.textContent =
+        "Cuando escribas a un vendedor o alguien pregunte por tus anuncios, los chats aparecerán aquí.";
+      el.vaciaBoton.hidden = false;
+    } else {
+      el.vaciaTitulo.textContent = "Sin coincidencias";
+      el.vaciaTexto.textContent =
+        "No hay conversaciones con ese filtro o búsqueda.";
+      el.vaciaBoton.hidden = true;
+    }
+
+    el.filtros.querySelectorAll("[data-rol]").forEach((chip) => {
+      chip.setAttribute(
+        "aria-pressed",
+        String(chip.dataset.rol === estadoBandeja.rol),
+      );
+    });
+  }
+
+  function renderizarConversacion() {
+    document.body.classList.toggle("chat-abierto", Boolean(abierta));
+
+    if (!abierta) {
+      el.conversacion.innerHTML = `
+        <div class="conversacion__nada">
+          ${icono("chat")}
+          <p>Elige una conversación para ver los mensajes.</p>
+        </div>`;
+      return;
+    }
+
+    if (abierta.error) {
+      el.conversacion.innerHTML = `
+        <div class="conversacion__nada">
+          <p>${escaparHTML(abierta.error)}</p>
+          <a class="boton boton--secundario" href="mensajes.html">Ir a mis mensajes</a>
+        </div>`;
+      return;
+    }
+
+    const mensajes = obtenerMensajesDe(abierta);
+    const otro = otroParticipante(abierta, usuarioChat);
+    document.title = `Chat con ${otro.nombre} | SecondHome`;
+
+    el.conversacion.innerHTML = `
+      ${cabeceraConversacionHTML(abierta, usuarioChat, otro)}
+      <div class="conversacion__cuerpo" id="cuerpo-chat">
+        <ol class="conversacion__mensajes" id="lista-mensajes"></ol>
+        <p class="conversacion__seguridad">${icono("escudo")} El pago y la entrega se acuerdan en persona</p>
+      </div>
+      ${formularioHTML(abierta, mensajes, usuarioChat)}`;
+
+    pintarMensajes();
+    activarFormulario();
+  }
+
+  function pintarMensajes() {
+    const mensajes = obtenerMensajesDe(abierta);
+    const otro = otroParticipante(abierta, usuarioChat);
+    const lista = document.getElementById("lista-mensajes");
+
+    lista.innerHTML = mensajes.length
+      ? mensajesHTML(mensajes, usuarioChat, otro)
+      : `<li class="separador-fecha">Escribe tu primer mensaje a ${escaparHTML(otro.nombre)} sobre este anuncio.</li>`;
+
+    // para que siempre se vea el último mensaje
+    const cuerpo = document.getElementById("cuerpo-chat");
+    cuerpo.scrollTop = cuerpo.scrollHeight;
+  }
+
+  function activarFormulario() {
+    const form = document.getElementById("form-mensaje");
+    if (!form) return;
+    const input = document.getElementById("texto-mensaje");
+
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const enviado = agregarMensaje({
+        productoId: abierta.productoId,
+        compradorId: abierta.compradorId,
+        vendedorId: abierta.vendedorId,
+        emisorId: usuarioChat.id,
+        texto,
+        leido: false,
+      });
+      if (!enviado) {
+        mostrarNotificacion(
+          "No se pudo enviar. El almacenamiento del navegador está lleno.",
+          "error",
+        );
+        return;
+      }
+
+      input.value = "";
+      el.conversacion.querySelector(".conversacion__sugerencias")?.remove();
+      pintarMensajes();
+      renderizarBandeja();
+      input.focus();
+    });
+
+    el.conversacion.querySelectorAll("[data-sugerencia]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        input.value = chip.dataset.sugerencia;
+        input.focus();
+      });
+    });
+  }
+  el.buscar.addEventListener("input", () => {
+    estadoBandeja.texto = el.buscar.value;
+    renderizarBandeja();
+  });
+  el.filtros.addEventListener("click", (evento) => {
+    const chip = evento.target.closest("[data-rol]");
+    if (!chip) return;
+    estadoBandeja.rol = chip.dataset.rol;
+    renderizarBandeja();
+  });
+
+  renderizarBandeja();
+  renderizarConversacion();
+}
