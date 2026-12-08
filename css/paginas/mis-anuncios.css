@@ -1,0 +1,184 @@
+body.pagina-mis-anuncios {
+  background: var(--fondo);
+}
+
+.mis-anuncios {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+
+.mis-anuncios__titulo {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  color: var(--azul);
+}
+
+.mis-anuncios__total {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--gris-texto);
+}
+
+.lista-anuncios {
+  display: grid;
+  gap: 1rem;
+}
+
+.anuncio {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: var(--sombra);
+}
+
+.anuncio__imagen {
+  width: 7.5rem;
+  height: 7.5rem;
+  margin: 1rem 0 1rem 1rem;
+  object-fit: cover;
+  border-radius: 1rem;
+  background: var(--gris-campo);
+}
+
+.anuncio--vendido .anuncio__imagen,
+.anuncio--caducado .anuncio__imagen {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.anuncio__info {
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.anuncio__titulo {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.anuncio__info p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.anuncio__fecha {
+  color: var(--naranja-texto);
+}
+
+.estado-etiqueta {
+  justify-self: start;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.estado-etiqueta--disponible {
+  background: #dff3e7;
+  color: #1f7a44;
+}
+
+.estado-etiqueta--vendido {
+  background: #e4e4e8;
+  color: #4a4a50;
+}
+
+.estado-etiqueta--caducado {
+  background: #fde2dc;
+  color: #b3311a;
+}
+
+.anuncio__acciones {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--gris-borde);
+}
+
+.anuncio__accion {
+  padding: 0.85rem 0.5rem;
+  border: 0;
+  border-left: 1px solid var(--gris-borde);
+  background: none;
+  color: var(--texto);
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.anuncio__accion:first-child {
+  border-left: 0;
+}
+
+.anuncio__accion:hover {
+  background: var(--azul-claro);
+}
+
+.anuncio__accion--peligro {
+  color: var(--error);
+}
+
+.mis-anuncios .vacio .boton {
+  max-width: 360px;
+}
+
+.dialogo {
+  width: min(92vw, 400px);
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: var(--sombra-fuerte);
+}
+
+.dialogo::backdrop {
+  background: rgba(10, 15, 40, 0.5);
+}
+
+.dialogo__contenido {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.dialogo__contenido h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.dialogo__contenido p {
+  margin: 0;
+  color: var(--gris-texto);
+}
+
+.dialogo__icono {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: #fde2dc;
+  color: var(--error);
+}
+
+.dialogo__icono svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.dialogo__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}

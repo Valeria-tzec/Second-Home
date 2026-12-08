@@ -51,7 +51,7 @@ function iniciarFormulario(usuario, producto) {
     el.tituloPagina.textContent = "Editar anuncio";
     document.title = "Editar anuncio | SecondHome";
     el.enviar.textContent = "Guardar cambios";
-    el.cancelar.href = "mis-anuncios.html";
+    el.cancelar.href = "misAnuncios.html";
     el.grupoEstado.hidden = false;
     el.titulo.value = producto.titulo;
     el.precio.value = producto.precio;
@@ -137,7 +137,7 @@ function iniciarFormulario(usuario, producto) {
         return;
       }
       notificarAlCargar("Anuncio actualizado con éxito");
-      window.location.href = "mis-anuncios.html";
+      window.location.href = "misAnuncios.html";
     } else {
       if (!agregarProducto({ ...datos, vendedorId: usuario.id })) {
         mostrarNotificacion("No se pudo publicar: no queda espacio en el navegador", "error");

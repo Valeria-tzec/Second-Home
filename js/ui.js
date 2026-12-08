@@ -99,7 +99,7 @@ function pintarIconos(raiz = document) {
 
 const PAGINAS = [
   { clave: "catalogo", href: "index.html", texto: "Catálogo", icono: "inicio" },
-  { clave: "mis-anuncios", href: "mis-anuncios.html", texto: "Mis anuncios", icono: "etiqueta" },
+  { clave: "mis-anuncios", href: "misAnuncios.html", texto: "Mis anuncios", icono: "etiqueta" },
   { clave: "publicar", href: "publicar.html", texto: "Publicar", icono: "mas" },
   { clave: "mensajes", href: "mensajes.html", texto: "Mensajes", icono: "chat" },
   { clave: "perfil", href: "perfil.html", texto: "Mi perfil", icono: "perfil" },

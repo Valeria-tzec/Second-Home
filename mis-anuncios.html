@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mis anuncios | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/mis-anuncios.css" />
+  </head>
+  <body class="pagina-mis-anuncios">
+    <main class="mis-anuncios">
+      <h1 class="mis-anuncios__titulo">
+        Mis anuncios <span id="total-anuncios" class="mis-anuncios__total"></span>
+      </h1>
+
+      <div id="lista-anuncios" class="lista-anuncios"></div>
+
+      <div id="sin-anuncios" class="vacio" hidden>
+        <h2>Aún no tienes anuncios publicados</h2>
+        <p>¿Quieres vender algo que ya no uses o prefieres buscar lo que necesitas para tu piso?</p>
+        <a href="publicar.html" class="boton boton--principal">+ Publicar mi primer anuncio</a>
+        <a href="index.html" class="boton boton--secundario">Explorar el catálogo</a>
+      </div>
+    </main>
+
+    <dialog id="dialogo-eliminar" class="dialogo" aria-labelledby="dialogo-titulo">
+      <form method="dialog" class="dialogo__contenido">
+        <div class="dialogo__icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+          </svg>
+        </div>
+        <h2 id="dialogo-titulo">¿Eliminar este anuncio?</h2>
+        <p id="dialogo-texto"></p>
+        <div class="dialogo__acciones">
+          <button value="cancelar" class="boton boton--secundario">Cancelar</button>
+          <button value="eliminar" class="boton boton--principal">Eliminar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/mis-anuncios.js"></script>
+  </body>
+</html>
