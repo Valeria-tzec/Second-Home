@@ -20,7 +20,10 @@ function cumpleFiltros(producto, f) {
     return false;
   }
 
-  if (f.precioMax < PRECIO_SIN_LIMITE && Number(producto.precio) > f.precioMax) {
+  if (
+    f.precioMax < PRECIO_SIN_LIMITE &&
+    Number(producto.precio) > f.precioMax
+  ) {
     return false;
   }
 
@@ -35,7 +38,8 @@ function cumpleFiltros(producto, f) {
 }
 
 const ORDENES = {
-  recientes: (a, b) => (b.fechaCreacion || "").localeCompare(a.fechaCreacion || ""),
+  recientes: (a, b) =>
+    (b.fechaCreacion || "").localeCompare(a.fechaCreacion || ""),
   "precio-asc": (a, b) => Number(a.precio) - Number(b.precio),
   "precio-desc": (a, b) => Number(b.precio) - Number(a.precio),
 };
@@ -53,7 +57,12 @@ function filtrarYOrdenar(productos, f) {
 }
 
 function contarFiltrosActivos(f) {
-  return [f.zona, f.categoria, f.modalidad, f.precioMax < PRECIO_SIN_LIMITE].filter(Boolean).length;
+  return [
+    f.zona,
+    f.categoria,
+    f.modalidad,
+    f.precioMax < PRECIO_SIN_LIMITE,
+  ].filter(Boolean).length;
 }
 
 function textoSeVaPronto(producto) {
@@ -66,13 +75,20 @@ function tarjetaHTML(producto) {
   const vendido = producto.estado === "Vendido";
   const insignias = [];
 
-  if (producto.etiquetaModalidad && producto.etiquetaModalidad !== "Disponible hasta fecha") {
-    insignias.push(`<span class="insignia">${escaparHTML(producto.etiquetaModalidad)}</span>`);
+  if (
+    producto.etiquetaModalidad &&
+    producto.etiquetaModalidad !== "Disponible hasta fecha"
+  ) {
+    insignias.push(
+      `<span class="insignia">${escaparHTML(producto.etiquetaModalidad)}</span>`,
+    );
   }
   if (vendido) {
     insignias.push('<span class="insignia insignia--vendido">Vendido</span>');
   } else if (seVaPronto(producto)) {
-    insignias.push(`<span class="insignia insignia--pronto">${textoSeVaPronto(producto)}</span>`);
+    insignias.push(
+      `<span class="insignia insignia--pronto">${textoSeVaPronto(producto)}</span>`,
+    );
   }
 
   return `
@@ -93,7 +109,10 @@ function tarjetaHTML(producto) {
 }
 
 function chipsHTML(opciones, valorActual, textoTodas) {
-  return [{ valor: "", texto: textoTodas }, ...opciones.map((o) => ({ valor: o, texto: o }))]
+  return [
+    { valor: "", texto: textoTodas },
+    ...opciones.map((o) => ({ valor: o, texto: o })),
+  ]
     .map(
       (o) =>
         `<button type="button" class="chip" data-valor="${escaparHTML(o.valor)}" aria-pressed="${o.valor === valorActual}">${escaparHTML(o.texto)}</button>`,
@@ -101,7 +120,9 @@ function chipsHTML(opciones, valorActual, textoTodas) {
     .join("");
 }
 
-const usuarioCatalogo = document.querySelector(".pagina-catalogo") ? montarLayout("catalogo") : null;
+const usuarioCatalogo = document.querySelector(".pagina-catalogo")
+  ? montarLayout("catalogo")
+  : null;
 
 if (usuarioCatalogo) {
   const catalogos = obtenerCatalogos();
@@ -134,7 +155,10 @@ if (usuarioCatalogo) {
 
   let filtros = { ...FILTROS_INICIALES };
   try {
-    filtros = { ...filtros, ...JSON.parse(sessionStorage.getItem("sh_filtros") || "{}") };
+    filtros = {
+      ...filtros,
+      ...JSON.parse(sessionStorage.getItem("sh_filtros") || "{}"),
+    };
   } catch {
     filtros = { ...FILTROS_INICIALES };
   }
@@ -150,9 +174,21 @@ if (usuarioCatalogo) {
   }
 
   function renderizarPanel() {
-    el.zona.innerHTML = chipsHTML(catalogos.zonasSevilla, filtros.zona, "Todas las zonas");
-    el.categoria.innerHTML = chipsHTML(catalogos.categorias, filtros.categoria, "Todas");
-    el.modalidad.innerHTML = chipsHTML(opcionesModalidad, filtros.modalidad, "Todas");
+    el.zona.innerHTML = chipsHTML(
+      catalogos.zonasSevilla,
+      filtros.zona,
+      "Todas las zonas",
+    );
+    el.categoria.innerHTML = chipsHTML(
+      catalogos.categorias,
+      filtros.categoria,
+      "Todas",
+    );
+    el.modalidad.innerHTML = chipsHTML(
+      opcionesModalidad,
+      filtros.modalidad,
+      "Todas",
+    );
     el.precio.value = filtros.precioMax;
     el.precioTexto.textContent =
       filtros.precioMax >= PRECIO_SIN_LIMITE
@@ -171,12 +207,17 @@ if (usuarioCatalogo) {
   function renderizarActivos() {
     const chips = [];
     if (filtros.zona) chips.push({ clave: "zona", texto: filtros.zona });
-    if (filtros.categoria) chips.push({ clave: "categoria", texto: filtros.categoria });
-    if (filtros.modalidad) chips.push({ clave: "modalidad", texto: filtros.modalidad });
+    if (filtros.categoria)
+      chips.push({ clave: "categoria", texto: filtros.categoria });
+    if (filtros.modalidad)
+      chips.push({ clave: "modalidad", texto: filtros.modalidad });
     if (filtros.precioMax < PRECIO_SIN_LIMITE) {
       chips.push({
         clave: "precioMax",
-        texto: filtros.precioMax === 0 ? "Solo gratis" : "Hasta €" + filtros.precioMax,
+        texto:
+          filtros.precioMax === 0
+            ? "Solo gratis"
+            : "Hasta €" + filtros.precioMax,
       });
     }
     el.activos.innerHTML = chips
@@ -201,13 +242,17 @@ if (usuarioCatalogo) {
 
     if (resultados.length === 0) {
       const catalogoVacio = visibles.length === 0;
-      el.vacioTitulo.textContent = catalogoVacio ? "Todavía no hay anuncios" : "No encontramos resultados";
+      el.vacioTitulo.textContent = catalogoVacio
+        ? "Todavía no hay anuncios"
+        : "No encontramos resultados";
       el.vacioTexto.textContent = catalogoVacio
         ? "Sé la primera persona en publicar algo para tu Second Home."
         : (filtros.texto.trim()
             ? `No hay anuncios de «${filtros.texto.trim()}» con estos filtros. `
-            : "No hay anuncios con estos filtros. ") + "Prueba con otra zona o amplía el rango de precio.";
-      el.vacioLimpiar.hidden = catalogoVacio || contarFiltrosActivos(filtros) === 0;
+            : "No hay anuncios con estos filtros. ") +
+          "Prueba con otra zona o amplía el rango de precio.";
+      el.vacioLimpiar.hidden =
+        catalogoVacio || contarFiltrosActivos(filtros) === 0;
       el.vacioTodo.hidden = catalogoVacio;
     }
   }
@@ -222,7 +267,9 @@ if (usuarioCatalogo) {
     renderizarResultados();
 
     if (grupo && valor !== undefined) {
-      document.querySelector(`#${grupo} [data-valor="${CSS.escape(valor)}"]`)?.focus();
+      document
+        .querySelector(`#${grupo} [data-valor="${CSS.escape(valor)}"]`)
+        ?.focus();
     }
   }
 
@@ -235,9 +282,15 @@ if (usuarioCatalogo) {
     else el.abrir.focus();
   }
 
-  el.buscar.addEventListener("input", () => cambiarFiltros({ texto: el.buscar.value }));
-  el.orden.addEventListener("change", () => cambiarFiltros({ orden: el.orden.value }));
-  el.precio.addEventListener("input", () => cambiarFiltros({ precioMax: Number(el.precio.value) }));
+  el.buscar.addEventListener("input", () =>
+    cambiarFiltros({ texto: el.buscar.value }),
+  );
+  el.orden.addEventListener("change", () =>
+    cambiarFiltros({ orden: el.orden.value }),
+  );
+  el.precio.addEventListener("input", () =>
+    cambiarFiltros({ precioMax: Number(el.precio.value) }),
+  );
 
   [
     [el.zona, "zona"],
@@ -252,21 +305,34 @@ if (usuarioCatalogo) {
 
   el.activos.addEventListener("click", (evento) => {
     const chip = evento.target.closest("[data-quitar]");
-    if (chip) cambiarFiltros({ [chip.dataset.quitar]: FILTROS_INICIALES[chip.dataset.quitar] });
+    if (chip)
+      cambiarFiltros({
+        [chip.dataset.quitar]: FILTROS_INICIALES[chip.dataset.quitar],
+      });
   });
 
   const limpiarFiltros = () =>
-    cambiarFiltros({ ...FILTROS_INICIALES, texto: filtros.texto, orden: filtros.orden });
+    cambiarFiltros({
+      ...FILTROS_INICIALES,
+      texto: filtros.texto,
+      orden: filtros.orden,
+    });
   el.limpiar.addEventListener("click", limpiarFiltros);
   el.vacioLimpiar.addEventListener("click", limpiarFiltros);
-  el.vacioTodo.addEventListener("click", () => cambiarFiltros({ ...FILTROS_INICIALES }));
+  el.vacioTodo.addEventListener("click", () =>
+    cambiarFiltros({ ...FILTROS_INICIALES }),
+  );
 
   el.abrir.addEventListener("click", () => abrirPanel(true));
   el.cerrar.addEventListener("click", () => abrirPanel(false));
   el.ver.addEventListener("click", () => abrirPanel(false));
   el.fondo.addEventListener("click", () => abrirPanel(false));
   document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape" && el.panel.classList.contains("filtros--abierto")) abrirPanel(false);
+    if (
+      evento.key === "Escape" &&
+      el.panel.classList.contains("filtros--abierto")
+    )
+      abrirPanel(false);
   });
 
   el.rejilla.addEventListener(
