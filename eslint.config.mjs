@@ -64,10 +64,11 @@ export default [
         actualizarProducto: "readonly",
         eliminarProducto: "readonly",
         cambiarEstadoProducto: "readonly",
+        obtenerMensajes: "readonly",
+        guardarMensajes: "readonly",
       },
     },
     rules: {
-      // Las funciones de nivel superior se usan desde otros archivos o desde el HTML.
       "no-unused-vars": ["error", { vars: "local" }],
       "no-redeclare": ["error", { builtinGlobals: false }],
     },
