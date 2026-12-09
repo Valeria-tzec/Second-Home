@@ -4,13 +4,6 @@ function obtenerIdDeURL() {
   return new URLSearchParams(window.location.search).get("id");
 }
 
-function estadoDelProducto(producto) {
-  if (producto.estado === "Vendido")
-    return { clase: "vendido", texto: "Vendido" };
-  if (estaCaducado(producto)) return { clase: "caducado", texto: "Caducado" };
-  return { clase: "disponible", texto: "Disponible" };
-}
-
 function etiquetasHTML(producto) {
   const etiquetas = [];
   if (
@@ -33,7 +26,7 @@ function etiquetasHTML(producto) {
 }
 
 function avisoHTML(producto, esDueno) {
-  const estado = estadoDelProducto(producto);
+  const estado = estadoVisible(producto);
   if (estado.clase === "vendido") {
     return '<p class="aviso">Este artículo ya se vendió.</p>';
   }
@@ -64,7 +57,7 @@ function vendedorHTML(vendedor) {
 }
 
 function accionesHTML(producto, usuario) {
-  const enlaceEditar = `publicar.html?id=${encodeURIComponent(producto.id)}`;
+  const enlaceEditar = `publicar.html?editar=${encodeURIComponent(producto.id)}`;
 
   if (producto.vendedorId === usuario.id) {
     const interesados = obtenerConversacionesDeUsuario(usuario.id).filter(
@@ -85,8 +78,12 @@ function accionesHTML(producto, usuario) {
       <strong>${formatearPrecio(producto.precio)}</strong>
     </div>`;
 
+  // El administrador no compra: puede retirar el anuncio si incumple las normas (RF06).
   if (usuario.rol === "administrador") {
-    return `<div class="detalle__barra">${precio}<p class="detalle__barra-nota">Estás viendo este anuncio como administrador.</p></div>`;
+    return `<div class="detalle__barra">${precio}
+      <button class="boton boton--peligro" type="button" id="eliminar-anuncio">
+        ${icono("papelera")} Eliminar anuncio
+      </button></div>`;
   }
 
   const yaHayChat = obtenerConversacionesDeUsuario(usuario.id).some(
@@ -99,7 +96,7 @@ function accionesHTML(producto, usuario) {
     return `<div class="detalle__barra">${precio}
       <a class="boton boton--principal" href="${enlaceChat}">${icono("chat")} Ver conversación</a></div>`;
   }
-  if (estadoDelProducto(producto).clase !== "disponible") {
+  if (estadoVisible(producto).clase !== "disponible") {
     return `<div class="detalle__barra">${precio}
       <button class="boton boton--principal" type="button" disabled>No disponible</button></div>`;
   }
@@ -107,13 +104,13 @@ function accionesHTML(producto, usuario) {
     <a class="boton boton--principal" href="${enlaceChat}">${icono("chat")} Contactar al vendedor</a></div>`;
 }
 function detalleHTML(producto, vendedor, usuario) {
-  const estado = estadoDelProducto(producto);
+  const estado = estadoVisible(producto);
   const esDueno = producto.vendedorId === usuario.id;
 
   return `
     <div class="detalle__galeria">
       <a class="detalle__volver" id="volver" href="index.html" aria-label="Volver al catálogo">${icono("atras")}</a>
-      <span class="estado estado--${estado.clase}">${estado.texto}</span>
+      <span class="estado pastilla-estado pastilla-estado--${estado.clase}">${estado.texto}</span>
       <img class="detalle__imagen" src="${escaparHTML(rutaImagen(producto.imagen))}"
         alt="Foto de ${escaparHTML(producto.titulo)}" />
     </div>
@@ -188,5 +185,27 @@ if (usuarioDetalle) {
         window.history.back();
       }
     });
+
+    document
+      .getElementById("eliminar-anuncio")
+      ?.addEventListener("click", async () => {
+        const confirmado = await confirmar({
+          titulo: "¿Eliminar este anuncio?",
+          mensaje: `«${producto.titulo}» se borrará de forma permanente y sus conversaciones dejarán de estar disponibles.`,
+        });
+        if (!confirmado) return;
+        if (!eliminarProducto(producto.id)) {
+          mostrarNotificacion("No se pudo eliminar el anuncio", "error");
+          return;
+        }
+        notificarAlCargar("Anuncio eliminado");
+        window.location.href = "admin.html";
+      });
   }
+
+  // Si otra pestaña edita, vende o borra este anuncio, recargamos para
+  // mostrar su estado real (y los botones que corresponden).
+  alCambiarDatos([CLAVES.productos, CLAVES.mensajes], () =>
+    window.location.reload(),
+  );
 }

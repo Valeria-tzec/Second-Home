@@ -3,13 +3,18 @@ const idEditar = parametrosPublicar.get("editar");
 const usuarioPublicar = montarLayout(idEditar ? "mis-anuncios" : "publicar");
 
 function puedeEditar(producto, usuario) {
-  return Boolean(producto) && (producto.vendedorId === usuario.id || usuario.rol === "administrador");
+  return (
+    Boolean(producto) &&
+    (producto.vendedorId === usuario.id || usuario.rol === "administrador")
+  );
 }
 
 function llenarSelect(select, opciones, textoVacio) {
   select.innerHTML =
     `<option value="">${textoVacio}</option>` +
-    opciones.map((opcion) => `<option>${escaparHTML(opcion)}</option>`).join("");
+    opciones
+      .map((opcion) => `<option>${escaparHTML(opcion)}</option>`)
+      .join("");
 }
 
 function iniciarFormulario(usuario, producto) {
@@ -60,7 +65,9 @@ function iniciarFormulario(usuario, producto) {
     el.categoria.value = producto.categoria;
     el.zona.value = producto.zona;
     el.modalidad.value = producto.etiquetaModalidad;
-    el.form.querySelector(`input[name="estado"][value="${producto.estado}"]`).checked = true;
+    el.form.querySelector(
+      `input[name="estado"][value="${producto.estado}"]`,
+    ).checked = true;
     mostrarFoto(producto.imagen);
   } else {
     el.zona.value = usuario.zonaPreferida || "";
@@ -88,7 +95,10 @@ function iniciarFormulario(usuario, producto) {
   function leerFormulario() {
     return {
       titulo: el.titulo.value.trim(),
-      precio: el.precio.value === "" ? NaN : Math.round(Number(el.precio.value) * 100) / 100,
+      precio:
+        el.precio.value === ""
+          ? NaN
+          : Math.round(Number(el.precio.value) * 100) / 100,
       disponibleHasta: el.hasta.value,
       descripcion: el.descripcion.value.trim(),
       categoria: el.categoria.value,
@@ -99,7 +109,8 @@ function iniciarFormulario(usuario, producto) {
   }
 
   function validar(datos) {
-    if (datos.titulo.length < 3) return [el.titulo, "El título debe tener al menos 3 caracteres"];
+    if (datos.titulo.length < 3)
+      return [el.titulo, "El título debe tener al menos 3 caracteres"];
     if (Number.isNaN(datos.precio) || datos.precio < 0) {
       return [el.precio, "Escribe un precio válido (0 si es un regalo)"];
     }
@@ -107,7 +118,10 @@ function iniciarFormulario(usuario, producto) {
       return [el.hasta, "La fecha límite no puede ser anterior a hoy"];
     }
     if (datos.descripcion.length < 10) {
-      return [el.descripcion, "La descripción debe tener al menos 10 caracteres"];
+      return [
+        el.descripcion,
+        "La descripción debe tener al menos 10 caracteres",
+      ];
     }
     if (!datos.categoria) return [el.categoria, "Elige una categoría"];
     if (!datos.zona) return [el.zona, "Elige una zona"];
@@ -117,7 +131,9 @@ function iniciarFormulario(usuario, producto) {
 
   el.form.addEventListener("submit", (evento) => {
     evento.preventDefault();
-    el.form.querySelectorAll("[aria-invalid]").forEach((campo) => campo.removeAttribute("aria-invalid"));
+    el.form
+      .querySelectorAll("[aria-invalid]")
+      .forEach((campo) => campo.removeAttribute("aria-invalid"));
 
     const datos = leerFormulario();
     const problema = validar(datos);
@@ -131,16 +147,24 @@ function iniciarFormulario(usuario, producto) {
     el.error.textContent = "";
 
     if (producto) {
-      const estado = el.form.querySelector('input[name="estado"]:checked').value;
+      const estado = el.form.querySelector(
+        'input[name="estado"]:checked',
+      ).value;
       if (!actualizarProducto(producto.id, { ...datos, estado })) {
-        mostrarNotificacion("No se pudo guardar: no queda espacio en el navegador", "error");
+        mostrarNotificacion(
+          "No se pudo guardar: no queda espacio en el navegador",
+          "error",
+        );
         return;
       }
       notificarAlCargar("Anuncio actualizado con éxito");
       window.location.href = "mis-anuncios.html";
     } else {
       if (!agregarProducto({ ...datos, vendedorId: usuario.id })) {
-        mostrarNotificacion("No se pudo publicar: no queda espacio en el navegador", "error");
+        mostrarNotificacion(
+          "No se pudo publicar: no queda espacio en el navegador",
+          "error",
+        );
         return;
       }
       notificarAlCargar("Anuncio publicado con éxito");
