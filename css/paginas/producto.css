@@ -48,19 +48,6 @@ body.pagina-producto {
   font-size: 0.9rem;
   font-weight: 700;
 }
-.estado--disponible {
-  background: #dcf5e3;
-  color: #146c3a;
-}
-.estado--vendido {
-  background: var(--texto);
-  color: #fff;
-}
-.estado--caducado {
-  background: #fde3dd;
-  color: #9c2a14;
-}
-
 .detalle__info {
   position: relative;
   margin-top: -1.5rem;
