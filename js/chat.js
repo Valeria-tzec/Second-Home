@@ -417,6 +417,20 @@ if (usuarioChat) {
     renderizarBandeja();
   });
 
+  //actualizamos la bandeja y el chat abierto sin recargar (así no se pierde lo que se escribe)
+  alCambiarDatos([CLAVES.mensajes, CLAVES.productos], () => {
+    if (abierta && !abierta.error) {
+      abierta.producto = obtenerProductoPorId(abierta.productoId);
+      marcarConversacionLeida(
+        abierta.productoId,
+        abierta.compradorId,
+        usuarioChat.id,
+      );
+      pintarMensajes();
+    }
+    renderizarBandeja();
+  });
+
   renderizarBandeja();
   renderizarConversacion();
 }
