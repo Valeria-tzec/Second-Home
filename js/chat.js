@@ -189,12 +189,7 @@ function cabeceraConversacionHTML(conversacion, usuario, otro) {
 
   let resumenProducto = `<div class="conversacion__producto"><p>Este anuncio fue eliminado.</p></div>`;
   if (producto) {
-    const vendido = producto.estado === "Vendido";
-    const estado = vendido
-      ? "Vendido"
-      : estaCaducado(producto)
-        ? "Caducado"
-        : "Disponible";
+    const estado = estadoVisible(producto);
     resumenProducto = `
       <div class="conversacion__producto">
         <img src="${escaparHTML(rutaImagen(producto.imagen))}" alt="" />
@@ -202,7 +197,7 @@ function cabeceraConversacionHTML(conversacion, usuario, otro) {
           <strong>${escaparHTML(producto.titulo)}</strong>
           <span>
             <span class="conversacion__precio">${formatearPrecio(producto.precio)}</span>
-            <span class="estado-mini estado-mini--${estado.toLowerCase()}">${estado}</span>
+            <span class="pastilla-estado pastilla-estado--${estado.clase}">${estado.texto}</span>
           </span>
         </div>
         <a href="producto.html?id=${encodeURIComponent(producto.id)}">Ver anuncio</a>
@@ -417,7 +412,8 @@ if (usuarioChat) {
     renderizarBandeja();
   });
 
-  //actualizamos la bandeja y el chat abierto sin recargar (así no se pierde lo que se escribe)
+  // Si otra pestaña envía un mensaje o cambia un anuncio, actualizamos la
+  // bandeja y el chat abierto sin recargar (así no se pierde lo que se escribe).
   alCambiarDatos([CLAVES.mensajes, CLAVES.productos], () => {
     if (abierta && !abierta.error) {
       abierta.producto = obtenerProductoPorId(abierta.productoId);
