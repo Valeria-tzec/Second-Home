@@ -131,7 +131,7 @@ if (formEstudiante) {
       document.getElementById("password-admin").value,
     );
     if (!resultado.ok) return mostrarNotificacion(resultado.error, "error");
-    window.location.href = "index.html";
+    window.location.href = "admin.html";
   });
 
   document.querySelectorAll("[data-alternar-login]").forEach((enlace) => {
