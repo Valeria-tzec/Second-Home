@@ -111,10 +111,56 @@ function actualizarProducto(id, cambios) {
   return guardarProductos(lista);
 }
 
+// Al borrar un anuncio también se borran sus conversaciones: así no quedan
+// mensajes que apunten a un producto que ya no existe (mockup 05).
 function eliminarProducto(id) {
-  return guardarProductos(
+  const productosGuardados = guardarProductos(
     obtenerProductos().filter((producto) => producto.id !== id),
   );
+  if (!productosGuardados) return false;
+  return guardarMensajes(
+    obtenerMensajes().filter((mensaje) => mensaje.productoId !== id),
+  );
+}
+
+// Baja de todos los anuncios caducados de una vez (panel de administración).
+// Devuelve cuántos se eliminaron.
+function eliminarProductosCaducados() {
+  const caducados = obtenerProductosCaducados().map((producto) => producto.id);
+  if (caducados.length === 0) return 0;
+  guardarProductos(
+    obtenerProductos().filter((producto) => !caducados.includes(producto.id)),
+  );
+  guardarMensajes(
+    obtenerMensajes().filter(
+      (mensaje) => !caducados.includes(mensaje.productoId),
+    ),
+  );
+  return caducados.length;
+}
+
+// Elimina un usuario de prueba junto con sus anuncios y todas las
+// conversaciones en las que participaba. El administrador no se puede borrar.
+function eliminarUsuario(id) {
+  const usuario = obtenerUsuarioPorId(id);
+  if (!usuario || usuario.rol === "administrador") return false;
+
+  const susProductos = obtenerProductos()
+    .filter((producto) => producto.vendedorId === id)
+    .map((producto) => producto.id);
+
+  guardarMensajes(
+    obtenerMensajes().filter(
+      (mensaje) =>
+        mensaje.compradorId !== id &&
+        mensaje.vendedorId !== id &&
+        !susProductos.includes(mensaje.productoId),
+    ),
+  );
+  guardarProductos(
+    obtenerProductos().filter((producto) => producto.vendedorId !== id),
+  );
+  return guardarUsuarios(obtenerUsuarios().filter((u) => u.id !== id));
 }
 
 function cambiarEstadoProducto(productoId, nuevoEstado, usuarioId) {
@@ -143,7 +189,10 @@ function fechaLocalISO(fecha = new Date()) {
 }
 
 function estaCaducado(producto) {
-  return Boolean(producto.disponibleHasta) && producto.disponibleHasta < fechaLocalISO();
+  return (
+    Boolean(producto.disponibleHasta) &&
+    producto.disponibleHasta < fechaLocalISO()
+  );
 }
 
 function diasParaCaducar(producto) {
@@ -157,7 +206,21 @@ const DIAS_SE_VAN_PRONTO = 7;
 
 function seVaPronto(producto) {
   const dias = diasParaCaducar(producto);
-  return producto.estado === "Disponible" && dias !== null && dias >= 0 && dias <= DIAS_SE_VAN_PRONTO;
+  return (
+    producto.estado === "Disponible" &&
+    dias !== null &&
+    dias >= 0 &&
+    dias <= DIAS_SE_VAN_PRONTO
+  );
+}
+
+// Estado que se le muestra al usuario. "Caducado" no se guarda en
+// LocalStorage: se calcula comparando la fecha límite con la fecha de hoy.
+function estadoVisible(producto) {
+  if (producto.estado === "Vendido")
+    return { clase: "vendido", texto: "Vendido" };
+  if (estaCaducado(producto)) return { clase: "caducado", texto: "Caducado" };
+  return { clase: "disponible", texto: "Disponible" };
 }
 
 function obtenerProductosCatalogo() {
@@ -184,6 +247,72 @@ function agregarMensaje(mensaje) {
   mensaje.fechaHora = new Date().toISOString();
   lista.push(mensaje);
   return guardarMensajes(lista) ? mensaje : null;
+}
+
+// Una conversación es el conjunto de mensajes entre UN comprador y el
+// vendedor sobre UN producto. Por eso se identifica con productoId + compradorId.
+function compararPorFecha(a, b) {
+  return new Date(a.fechaHora) - new Date(b.fechaHora);
+}
+
+function esMensajeNoLeido(mensaje, usuarioId) {
+  return mensaje.emisorId !== usuarioId && mensaje.leido !== true;
+}
+
+function obtenerConversacionesDeUsuario(usuarioId) {
+  const grupos = new Map();
+
+  obtenerMensajes().forEach((mensaje) => {
+    const participa =
+      mensaje.compradorId === usuarioId || mensaje.vendedorId === usuarioId;
+    if (!participa) return;
+
+    const clave = mensaje.productoId + "|" + mensaje.compradorId;
+    if (!grupos.has(clave)) {
+      grupos.set(clave, {
+        productoId: mensaje.productoId,
+        compradorId: mensaje.compradorId,
+        vendedorId: mensaje.vendedorId,
+        mensajes: [],
+      });
+    }
+    grupos.get(clave).mensajes.push(mensaje);
+  });
+
+  return [...grupos.values()]
+    .map((conversacion) => {
+      conversacion.mensajes.sort(compararPorFecha);
+      conversacion.ultimo = conversacion.mensajes.at(-1);
+      conversacion.noLeidos = conversacion.mensajes.filter((m) =>
+        esMensajeNoLeido(m, usuarioId),
+      ).length;
+      conversacion.rol =
+        conversacion.compradorId === usuarioId ? "comprando" : "vendiendo";
+      return conversacion;
+    })
+    .sort((a, b) => compararPorFecha(b.ultimo, a.ultimo));
+}
+
+function marcarConversacionLeida(productoId, compradorId, lectorId) {
+  let huboCambios = false;
+  const lista = obtenerMensajes().map((mensaje) => {
+    const esDeEstaConversacion =
+      mensaje.productoId === productoId && mensaje.compradorId === compradorId;
+    if (esDeEstaConversacion && esMensajeNoLeido(mensaje, lectorId)) {
+      huboCambios = true;
+      return { ...mensaje, leido: true };
+    }
+    return mensaje;
+  });
+  if (huboCambios) guardarMensajes(lista);
+}
+
+function contarMensajesNoLeidos(usuarioId) {
+  return obtenerMensajes().filter(
+    (mensaje) =>
+      (mensaje.compradorId === usuarioId || mensaje.vendedorId === usuarioId) &&
+      esMensajeNoLeido(mensaje, usuarioId),
+  ).length;
 }
 
 function rutaImagen(imagen) {

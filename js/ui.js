@@ -83,6 +83,15 @@ const ICONOS = {
   ubicacion:
     '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  atras: '<path d="M15 18l-6-6 6-6"/>',
+  enviar: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
+  escudo: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>',
+  papelera:
+    '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  panel:
+    '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  imagen:
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>',
   sinResultados:
     '<circle cx="10.5" cy="10.5" r="6.5" stroke="var(--azul)"/><path d="M15.5 15.5L21 21" stroke="var(--azul)"/><path d="M8.3 8.3l4.4 4.4M12.7 8.3l-4.4 4.4" stroke="var(--naranja)"/>',
 };
@@ -99,14 +108,54 @@ function pintarIconos(raiz = document) {
 
 const PAGINAS = [
   { clave: "catalogo", href: "index.html", texto: "Catálogo", icono: "inicio" },
-  { clave: "mis-anuncios", href: "mis-anuncios.html", texto: "Mis anuncios", icono: "etiqueta" },
+
+  {
+    clave: "mis-anuncios",
+    href: "mis-anuncios.html",
+    texto: "Mis anuncios",
+    icono: "etiqueta",
+  },
   { clave: "publicar", href: "publicar.html", texto: "Publicar", icono: "mas" },
-  { clave: "mensajes", href: "mensajes.html", texto: "Mensajes", icono: "chat" },
+  {
+    clave: "mensajes",
+    href: "mensajes.html",
+    texto: "Mensajes",
+    icono: "chat",
+  },
   { clave: "perfil", href: "perfil.html", texto: "Mi perfil", icono: "perfil" },
+];
+
+// El administrador modera, no compra ni vende: su navegación solo tiene
+// el panel, el catálogo y su perfil (mockup 09).
+const PAGINAS_ADMIN = [
+  {
+    clave: "admin",
+    href: "admin.html",
+    texto: "Administración",
+    icono: "panel",
+  },
+  PAGINAS[0],
+  PAGINAS[4],
 ];
 
 function marcarActual(clave, paginaActiva) {
   return clave === paginaActiva ? ' aria-current="page"' : "";
+}
+
+// Burbuja con el número de mensajes sin leer junto al enlace "Mensajes".
+function globoMensajes(clave) {
+  return clave === "mensajes"
+    ? '<span class="globo" data-globo-mensajes hidden></span>'
+    : "";
+}
+
+function actualizarGloboMensajes(usuarioId) {
+  const total = contarMensajesNoLeidos(usuarioId);
+  document.querySelectorAll("[data-globo-mensajes]").forEach((globo) => {
+    globo.hidden = total === 0;
+    globo.textContent = total > 9 ? "9+" : String(total);
+    globo.setAttribute("aria-label", `${total} sin leer`);
+  });
 }
 
 function montarLayout(paginaActiva) {
@@ -114,12 +163,14 @@ function montarLayout(paginaActiva) {
   if (!usuario) return null;
 
   const esAdmin = usuario.rol === "administrador";
-  const enlacesCabecera = PAGINAS.filter((p) =>
-    ["catalogo", "mis-anuncios", "mensajes"].includes(p.clave),
-  )
+  const paginas = esAdmin ? PAGINAS_ADMIN : PAGINAS;
+  const enlacesCabecera = paginas
+    .filter((p) =>
+      ["admin", "catalogo", "mis-anuncios", "mensajes"].includes(p.clave),
+    )
     .map(
       (p) =>
-        `<a class="cabecera__enlace" href="${p.href}"${marcarActual(p.clave, paginaActiva)}>${p.texto}</a>`,
+        `<a class="cabecera__enlace" href="${p.href}"${marcarActual(p.clave, paginaActiva)}>${p.texto}${globoMensajes(p.clave)}</a>`,
     )
     .join("");
 
@@ -143,10 +194,13 @@ function montarLayout(paginaActiva) {
       </a>
       <nav class="cabecera__nav" aria-label="Navegación principal">
         ${enlacesCabecera}
-        ${esAdmin ? `<a class="cabecera__enlace" href="admin.html"${marcarActual("admin", paginaActiva)}>Administración</a>` : ""}
-        <a class="boton boton--principal cabecera__publicar" href="publicar.html"${marcarActual("publicar", paginaActiva)}>
+        ${
+          esAdmin
+            ? ""
+            : `<a class="boton boton--principal cabecera__publicar" href="publicar.html"${marcarActual("publicar", paginaActiva)}>
           ${icono("mas")} Publicar
-        </a>
+        </a>`
+        }
       </nav>
       <div class="menu-usuario">
         <button type="button" class="avatar" aria-haspopup="true" aria-expanded="false"
@@ -173,19 +227,89 @@ function montarLayout(paginaActiva) {
   const navInferior = document.createElement("nav");
   navInferior.className = "nav-inferior";
   navInferior.setAttribute("aria-label", "Navegación principal");
-  navInferior.innerHTML = PAGINAS.map(
-    (p) =>
-      `<a href="${p.href}" aria-label="${p.texto}" title="${p.texto}"${marcarActual(p.clave, paginaActiva)}>${icono(p.icono)}</a>`,
-  ).join("");
+  navInferior.innerHTML = paginas
+    .map(
+      (p) =>
+        `<a href="${p.href}" aria-label="${p.texto}" title="${p.texto}"${marcarActual(p.clave, paginaActiva)}>${icono(p.icono)}${globoMensajes(p.clave)}</a>`,
+    )
+    .join("");
 
   document.body.prepend(cabecera);
   document.body.append(navInferior);
   document.body.classList.add("con-nav-inferior");
 
   pintarIconos();
+  actualizarGloboMensajes(usuario.id);
   activarMenuUsuario(cabecera);
   mostrarNotificacionPendiente();
+  vigilarOtrasPestanas(usuario);
   return usuario;
+}
+
+/* ---------- Sincronización entre pestañas ---------- */
+
+// El evento "storage" se dispara cuando OTRA pestaña del mismo sitio
+// cambia LocalStorage. Lo usamos para que la interfaz no muestre datos viejos.
+function alCambiarDatos(claves, accion) {
+  window.addEventListener("storage", (evento) => {
+    // evento.key es null cuando la otra pestaña borró todo (localStorage.clear()).
+    if (evento.key === null || claves.includes(evento.key)) accion(evento.key);
+  });
+}
+
+function vigilarOtrasPestanas(usuario) {
+  // Si en otra pestaña se cambió de usuario o se cerró sesión, esta página
+  // se recarga; si no, seguiría actuando en nombre del usuario anterior.
+  alCambiarDatos([CLAVES.sesion, CLAVES.usuarios], () => {
+    if (obtenerUsuarioActivo()?.id !== usuario.id) window.location.reload();
+  });
+  alCambiarDatos([CLAVES.mensajes], () => actualizarGloboMensajes(usuario.id));
+}
+
+/* ---------- Diálogo de confirmación (mockup 05) ---------- */
+
+// Devuelve una promesa: true si la persona confirma, false si cancela,
+// pulsa Escape o hace clic fuera. Se usa con await:
+//   if (await confirmar({ titulo: "¿Eliminar?", mensaje: "..." })) { ... }
+function confirmar({
+  titulo,
+  mensaje,
+  textoConfirmar = "Eliminar",
+  textoCancelar = "Cancelar",
+}) {
+  return new Promise((resolver) => {
+    const dialogo = document.createElement("dialog");
+    dialogo.className = "dialogo";
+    dialogo.setAttribute("aria-labelledby", "dialogo-titulo");
+    dialogo.setAttribute("aria-describedby", "dialogo-mensaje");
+    // El contenido va dentro de un div: así un clic en el fondo oscuro tiene
+    // como destino el <dialog> y un clic dentro de la tarjeta, el div.
+    dialogo.innerHTML = `
+      <div class="dialogo__contenido">
+        <div class="dialogo__icono" aria-hidden="true">${icono("papelera")}</div>
+        <h2 id="dialogo-titulo" class="dialogo__titulo">${escaparHTML(titulo)}</h2>
+        <p id="dialogo-mensaje" class="dialogo__mensaje">${escaparHTML(mensaje)}</p>
+        <div class="dialogo__acciones">
+          <button type="button" class="boton boton--secundario" data-respuesta="no">${escaparHTML(textoCancelar)}</button>
+          <button type="button" class="boton boton--peligro" data-respuesta="si">${escaparHTML(textoConfirmar)}</button>
+        </div>
+      </div>`;
+
+    dialogo.addEventListener("click", (evento) => {
+      const boton = evento.target.closest("[data-respuesta]");
+      if (boton) dialogo.close(boton.dataset.respuesta);
+      else if (evento.target === dialogo) dialogo.close("no"); // clic en el fondo oscuro
+    });
+    dialogo.addEventListener("close", () => {
+      resolver(dialogo.returnValue === "si");
+      dialogo.remove();
+    });
+
+    document.body.append(dialogo);
+    dialogo.showModal();
+    // El foco empieza en "Cancelar" para que un Enter accidental no borre nada.
+    dialogo.querySelector('[data-respuesta="no"]').focus();
+  });
 }
 
 function activarMenuUsuario(cabecera) {
@@ -217,5 +341,7 @@ function activarMenuUsuario(cabecera) {
     });
   });
 
-  panel.querySelector("[data-cerrar-sesion]").addEventListener("click", cerrarSesionYSalir);
+  panel
+    .querySelector("[data-cerrar-sesion]")
+    .addEventListener("click", cerrarSesionYSalir);
 }

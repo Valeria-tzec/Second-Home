@@ -1,7 +1,5 @@
 import js from "@eslint/js";
 
-// Los scripts se cargan con <script> normales y comparten variables globales
-// entre archivos (seedData.js -> storage.js -> ui.js -> auth.js -> página).
 export default [
   js.configs.recommended,
   {
@@ -56,8 +54,6 @@ export default [
         requerirSesion: "readonly",
         cambiarUsuarioDemo: "readonly",
         cerrarSesionYSalir: "readonly",
-<<<<<<< Updated upstream
-=======
         comprimirImagen: "readonly",
         URL: "readonly",
         URLSearchParams: "readonly",
@@ -83,11 +79,9 @@ export default [
         reiniciarDatos: "readonly",
         alCambiarDatos: "readonly",
         confirmar: "readonly",
->>>>>>> Stashed changes
       },
     },
     rules: {
-      // Las funciones de nivel superior se usan desde otros archivos o desde el HTML.
       "no-unused-vars": ["error", { vars: "local" }],
       "no-redeclare": ["error", { builtinGlobals: false }],
     },

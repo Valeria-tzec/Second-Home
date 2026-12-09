@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel de administración | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/admin.css" />
+  </head>
+  <body class="pagina-admin">
+    <!-- se oculta hasta que el admin.js confirme que el usuario es administrador -->
+    <main class="admin" id="admin" hidden>
+      <div class="admin__cabecera">
+        <h1>Panel de administración</h1>
+        <p id="admin-nombre"></p>
+      </div>
+
+      <section class="resumen" aria-label="Resumen">
+        <div class="resumen__dato">
+          <strong
+            id="total-activos"
+            class="resumen__numero resumen__numero--azul"
+            >0</strong
+          >
+          <span>Anuncios activos</span>
+        </div>
+        <div class="resumen__dato">
+          <strong
+            id="total-caducados"
+            class="resumen__numero resumen__numero--rojo"
+            >0</strong
+          >
+          <span>Caducados</span>
+        </div>
+        <div class="resumen__dato">
+          <strong id="total-usuarios" class="resumen__numero">0</strong>
+          <span>Usuarios</span>
+        </div>
+      </section>
+
+      <div class="admin__buscar" role="search">
+        <label for="buscar-admin" class="solo-lector"
+          >Buscar anuncio o usuario</label
+        >
+        <span data-icono="buscar"></span>
+        <input
+          id="buscar-admin"
+          type="search"
+          placeholder="Buscar anuncio o usuario"
+          autocomplete="off"
+        />
+      </div>
+
+      <div
+        class="chips admin__pestanas"
+        id="pestanas"
+        role="group"
+        aria-label="Qué mostrar"
+      >
+        <button
+          type="button"
+          class="chip"
+          data-vista="todos"
+          aria-pressed="true"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-vista="caducados"
+          aria-pressed="false"
+        >
+          Caducados
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-vista="usuarios"
+          aria-pressed="false"
+        >
+          Usuarios
+        </button>
+      </div>
+
+      <div id="aviso-caducados" class="admin__aviso" hidden>
+        <p id="aviso-caducados-texto"></p>
+        <button
+          type="button"
+          id="eliminar-caducados"
+          class="boton boton--peligro"
+        >
+          Dar de baja todos
+        </button>
+      </div>
+
+      <ul id="lista-admin" class="admin__lista"></ul>
+
+      <div id="admin-vacio" class="vacio" hidden>
+        <div class="vacio__icono" data-icono="sinResultados"></div>
+        <h2 id="admin-vacio-titulo"></h2>
+        <p id="admin-vacio-texto"></p>
+      </div>
+
+      <section class="admin__demo" aria-labelledby="titulo-demo">
+        <h2 id="titulo-demo">Datos de demostración</h2>
+        <p>
+          Vuelve a cargar los usuarios, anuncios y mensajes de ejemplo. Se
+          borrará todo lo que se haya creado en este navegador.
+        </p>
+        <button type="button" id="restablecer" class="boton boton--secundario">
+          Restablecer datos
+        </button>
+      </section>
+    </main>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

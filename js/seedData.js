@@ -174,6 +174,7 @@ const MENSAJES_SEMILLA = [
     emisorId: "usr_02",
     texto: "¡Hola! ¿Sigue disponible para recoger mañana en Reina Mercedes?",
     fechaHora: new Date(Date.now() - 3600000).toISOString(),
+    leido: true,
   },
   {
     id: "msg_502",
@@ -183,6 +184,7 @@ const MENSAJES_SEMILLA = [
     emisorId: "usr_01",
     texto: "¡Hola Helena! Sí, claro. ¿A las 18:00 te va bien?",
     fechaHora: new Date(Date.now() - 1800000).toISOString(),
+    leido: false,
   },
   {
     id: "msg_503",
