@@ -424,3 +424,111 @@
   border: 2px solid #fff;
   height: 1.35rem;
 }
+
+/* -- Etiqueta de estado del anuncio (detalle, chat y panel de admin) -- */
+.pastilla-estado {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.pastilla-estado--disponible {
+  background: #dcf5e3;
+  color: #146c3a;
+}
+.pastilla-estado--vendido {
+  background: var(--texto);
+  color: #fff;
+}
+.pastilla-estado--caducado {
+  background: #fde3dd;
+  color: #9c2a14;
+}
+
+/* -- Botones que borran algo -- */
+.boton--peligro {
+  background: var(--naranja-texto);
+  color: #fff;
+}
+.boton--peligro:hover {
+  background: #b9321b;
+}
+
+/* -- Diálogo de confirmación -- */
+.dialogo {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: var(--sombra-fuerte);
+}
+.dialogo::backdrop {
+  background: rgba(20, 30, 70, 0.55);
+}
+.dialogo__contenido {
+  padding: 1.75rem 1.5rem 1.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.dialogo__icono {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: #ffe1da;
+  color: var(--naranja-texto);
+  display: grid;
+  place-items: center;
+}
+.dialogo__icono svg {
+  width: 2rem;
+  height: 2rem;
+}
+.dialogo__titulo {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.dialogo__mensaje {
+  margin: 0;
+  color: var(--gris-texto);
+  line-height: 1.5;
+}
+.dialogo__acciones {
+  width: 100%;
+  margin-top: 0.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+/* Botón redondo solo con icono (eliminar, editar, etc) */
+.boton-icono {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--texto);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.boton-icono svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.boton-icono--peligro {
+  border-color: #f0b5a8;
+  color: var(--naranja-texto);
+}
+.boton-icono--peligro:hover {
+  background: #ffe9e4;
+}
+.boton--chico {
+  width: auto;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+}
