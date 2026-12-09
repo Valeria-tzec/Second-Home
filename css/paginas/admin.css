@@ -186,6 +186,29 @@ a.fila-admin__titulo:hover {
   font-weight: 600;
 }
 
+/* -- Datos de demostración -- */
+.admin__demo {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1.5px dashed #cfcfd6;
+  border-radius: var(--radio);
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.admin__demo h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.admin__demo p {
+  margin: 0;
+  color: var(--gris-texto);
+}
+.admin__demo .boton {
+  width: auto;
+  padding: 0.75rem 1.25rem;
+}
+
 /* para las pantallas angostas los botones de usuario van debajo del nombre */
 @media (max-width: 480px) {
   .resumen__numero {
