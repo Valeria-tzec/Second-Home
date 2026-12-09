@@ -13,7 +13,7 @@ body.pagina-mensajes {
   min-height: calc(100dvh - var(--alto-cabecera));
 }
 .bandeja__cabecera {
-  padding: 1.25rem 1-25rem 0.5rem;
+  padding: 1.25rem 1.25rem 0.5rem;
 }
 .bandeja__cabecera h1 {
   margin: 0;
@@ -114,7 +114,7 @@ body.pagina-mensajes {
   flex: 1;
   min-width: 0;
   display: grid;
-  /* minmax(0, 1fr) para que un texto largo ensanche la columna */
+  /* minmax(0, 1fr) evita que un texto largo ensanche la columna */
   grid-template-columns: minmax(0, 1fr);
   gap: 0.1rem;
   align-content: start;
@@ -297,25 +297,6 @@ body.pagina-mensajes {
   font-weight: 700;
   color: var(--naranja-texto);
 }
-.estado-mini {
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.estado-mini--disponible {
-  background: #dcf5e3;
-  color: #146c3a;
-}
-.estado-mini--vendido {
-  background: var(--texto);
-  color: #fff;
-}
-.estado-mini--caducado {
-  background: #fde3dd;
-  color: #9c2a14;
-}
-
 .conversacion__cuerpo {
   flex: 1;
   overflow-y: auto;
