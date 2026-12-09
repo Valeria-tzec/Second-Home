@@ -1,0 +1,210 @@
+body.pagina-admin {
+  background: var(--fondo);
+}
+
+.admin {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+.admin[hidden] {
+  display: none;
+}
+
+.admin__cabecera h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--azul);
+}
+.admin__cabecera p {
+  margin: 0.1rem 0 0;
+  color: var(--gris-texto);
+}
+
+/* -- Tarjetas de resumen -- */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+.resumen__dato {
+  padding: 1rem;
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
+  display: grid;
+  gap: 0.15rem;
+}
+.resumen__dato span {
+  color: var(--gris-texto);
+  font-size: 0.9rem;
+}
+.resumen__numero {
+  font-size: 2rem;
+  line-height: 1;
+}
+.resumen__numero--azul {
+  color: var(--azul);
+}
+.resumen__numero--rojo {
+  color: #9c2a14;
+}
+
+/* -- Buscador y pestañas -- */
+.admin__buscar {
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #fff;
+  border: 1.5px solid #cfcfd6;
+  border-radius: 999px;
+  color: var(--gris-texto);
+}
+.admin__buscar:focus-within {
+  border-color: var(--azul);
+}
+.admin__buscar span {
+  display: grid;
+}
+.admin__buscar svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.admin__buscar input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--texto);
+}
+
+.admin__aviso {
+  padding: 0.9rem 1rem;
+  border-left: 4px solid #e0a100;
+  border-radius: 0.75rem;
+  background: #fff6e0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.admin__aviso[hidden] {
+  display: none;
+}
+.admin__aviso p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+.admin__aviso .boton {
+  width: auto;
+  padding: 0.7rem 1.1rem;
+}
+
+/* -- Lista de anuncios y usuarios -- */
+.admin__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.fila-admin {
+  padding: 0.9rem;
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.fila-admin__foto {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  background: var(--gris-campo);
+}
+.fila-admin__avatar {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--azul-claro);
+  color: var(--azul);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.fila-admin__avatar--admin {
+  background: var(--azul);
+  color: #fff;
+}
+.fila-admin__info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+}
+.fila-admin__titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: none;
+}
+a.fila-admin__titulo:hover {
+  color: var(--azul);
+  text-decoration: underline;
+}
+.fila-admin__sub {
+  color: var(--gris-texto);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.fila-admin__nota {
+  color: var(--gris-texto);
+  font-size: 0.82rem;
+}
+.fila-admin__botones {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fila-admin__tu {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--azul-claro);
+  color: var(--azul);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* para las pantallas angostas los botones de usuario van debajo del nombre */
+@media (max-width: 480px) {
+  .resumen__numero {
+    font-size: 1.6rem;
+  }
+  .resumen__dato {
+    padding: 0.8rem;
+  }
+  .fila-admin {
+    flex-wrap: wrap;
+  }
+  .fila-admin__botones {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 900px) {
+  .admin {
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+}
