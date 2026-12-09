@@ -2,17 +2,13 @@ const usuarioMisAnuncios = montarLayout("mis-anuncios");
 
 const ORDEN_ESTADOS = { Disponible: 0, Caducado: 1, Vendido: 2 };
 
-function estadoVisible(producto) {
-  if (producto.estado === "Vendido") return "Vendido";
-  return estaCaducado(producto) ? "Caducado" : "Disponible";
-}
-
 function misProductos(usuario) {
   return obtenerProductos()
     .filter((producto) => producto.vendedorId === usuario.id)
     .sort(
       (a, b) =>
-        ORDEN_ESTADOS[estadoVisible(a)] - ORDEN_ESTADOS[estadoVisible(b)] ||
+        ORDEN_ESTADOS[estadoVisible(a).texto] -
+          ORDEN_ESTADOS[estadoVisible(b).texto] ||
         (b.fechaCreacion || "").localeCompare(a.fechaCreacion || ""),
     );
 }
@@ -35,7 +31,7 @@ function accionesHTML(producto, estado) {
 }
 
 function anuncioHTML(producto) {
-  const estado = estadoVisible(producto);
+  const estado = estadoVisible(producto).texto;
   const textoFecha = estado === "Caducado" ? "Caducó el" : "Expira el";
   return `
     <article class="anuncio anuncio--${estado.toLowerCase()}">
@@ -69,7 +65,9 @@ if (usuarioMisAnuncios) {
 
   function productoPropio(id) {
     const producto = obtenerProductoPorId(id);
-    return producto && producto.vendedorId === usuarioMisAnuncios.id ? producto : null;
+    return producto && producto.vendedorId === usuarioMisAnuncios.id
+      ? producto
+      : null;
   }
 
   lista.addEventListener("click", (evento) => {
@@ -93,8 +91,8 @@ if (usuarioMisAnuncios) {
 
   dialogo.addEventListener("close", () => {
     if (dialogo.returnValue === "eliminar" && productoPropio(idPorEliminar)) {
+      // eliminarProducto() ya borra también los mensajes de ese anuncio.
       eliminarProducto(idPorEliminar);
-      guardarMensajes(obtenerMensajes().filter((mensaje) => mensaje.productoId !== idPorEliminar));
       mostrarNotificacion("Anuncio eliminado");
       renderizar();
     }
