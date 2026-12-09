@@ -108,6 +108,7 @@ function pintarIconos(raiz = document) {
 
 const PAGINAS = [
   { clave: "catalogo", href: "index.html", texto: "Catálogo", icono: "inicio" },
+
   {
     clave: "mis-anuncios",
     href: "mis-anuncios.html",
