@@ -54,6 +54,10 @@ function resolverConversacion(usuario) {
   const productoId = parametros.get("producto");
   if (!productoId) return null;
 
+  if (usuario.rol === "administrador") {
+    return { error: "El administrador no participa en conversaciones. " };
+  }
+
   const compradorId = parametros.get("comprador") || usuario.id;
   const producto = obtenerProductoPorId(productoId);
   const existente = obtenerConversacionesDeUsuario(usuario.id).find(

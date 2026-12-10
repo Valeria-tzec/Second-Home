@@ -126,6 +126,9 @@ function iniciarFormulario(usuario, producto) {
     if (!datos.categoria) return [el.categoria, "Elige una categoría"];
     if (!datos.zona) return [el.zona, "Elige una zona"];
     if (!datos.etiquetaModalidad) return [el.modalidad, "Elige una modalidad"];
+    if (datos.etiquetaModalidad === "Donación/Regalo" && datos.precio !== 0) {
+      return [el.precio, "Una donación o regalo debe tener precio 0"];
+    }
     return null;
   }
 
@@ -173,7 +176,10 @@ function iniciarFormulario(usuario, producto) {
   });
 }
 
-if (usuarioPublicar) {
+if (usuarioPublicar?.rol === "administrador" && !idEditar) {
+  notificarAlCargar("El administrador no publica anuncios", "error");
+  window.location.replace("admin.html");
+} else if (usuarioPublicar) {
   const productoEditar = idEditar ? obtenerProductoPorId(idEditar) : null;
   if (idEditar && !puedeEditar(productoEditar, usuarioPublicar)) {
     notificarAlCargar("No puedes editar este anuncio", "error");

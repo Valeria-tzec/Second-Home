@@ -46,7 +46,10 @@ const ORDENES = {
 
 function filtrarYOrdenar(productos, f) {
   const comparar = ORDENES[f.orden] || ORDENES.recientes;
-  return productos
+
+  // se invierte la lista para que, con la misma fecha, salga antes del último publicado.
+  return [...productos]
+    .reverse()
     .filter((producto) => cumpleFiltros(producto, f))
     .sort((a, b) => {
       const aVendido = a.estado === "Vendido";

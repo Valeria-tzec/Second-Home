@@ -12,7 +12,7 @@ function iniciarSesionEstudiante(nombre, correo) {
   nombre = nombre.trim();
   correo = correo.trim().toLowerCase();
 
-  if (nombre.length < 2)
+  if (nombre.length < 3)
     return { ok: false, error: "Escribe tu nombre completo." };
   if (!esCorreoInstitucional(correo)) {
     return {
@@ -24,6 +24,12 @@ function iniciarSesionEstudiante(nombre, correo) {
   const usuarios = obtenerUsuarios();
   let usuario = usuarios.find((u) => u.correo === correo);
 
+  if (correo.endsWith("@secondhome.es") && usuario?.rol !== "administrador") {
+    return {
+      ok: false,
+      error: "Usa tu correo institucional universitario (nombre@alum.us.es).",
+    };
+  }
   if (usuario && usuario.rol === "administrador") {
     return {
       ok: false,
