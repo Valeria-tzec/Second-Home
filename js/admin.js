@@ -3,7 +3,7 @@ function estadoParaAdmin(producto) {
   const estado = estadoVisible(producto);
   if (estado.clase === "caducado") {
     //igual ve cuando caducó
-    estado.texto += " " + formatearFecha(producto.disponibleHasta);
+    estado.texto += " " + formatearFecha(fechaDeBaja(producto));
   }
   return estado;
 }
@@ -33,7 +33,7 @@ function productosVisibles(vista, texto) {
     // Los que caducaron hace más tiempo, primero.
     lista = lista
       .filter(estaCaducado)
-      .sort((a, b) => a.disponibleHasta.localeCompare(b.disponibleHasta));
+      .sort((a, b) => fechaDeBaja(a).localeCompare(fechaDeBaja(b)));
   } else {
     lista = lista.sort((a, b) =>
       (b.fechaCreacion || "").localeCompare(a.fechaCreacion || ""),
@@ -64,9 +64,13 @@ function filaProductoHTML(producto) {
   const vendedor = obtenerUsuarioPorId(producto.vendedorId);
 
   const estado = estadoParaAdmin(producto);
+  // El admin ve por qué se dio de baja: fecha del vendedor o fin de cuatrimestre.
+  const motivo = bajaPorFinDeCuatrimestre(producto)
+    ? "fin de cuatrimestre"
+    : "fecha límite del vendedor";
   const nota =
     estado.clase === "caducado"
-      ? '<span class="fila-admin__nota">Baja automática: ya no aparece en el catálogo</span>'
+      ? `<span class="fila-admin__nota">Baja automática por ${motivo}: ya no aparece en el catálogo</span>`
       : "";
 
   return `
