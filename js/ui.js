@@ -1,3 +1,14 @@
+/* ==========================================================================
+   ui.js — Funciones de interfaz compartidas por todas las páginas
+   --------------------------------------------------------------------------
+   Notificaciones, formateo de textos y precios, iconos SVG, la cabecera y
+   la barra de navegación (montarLayout), la sincronización entre pestañas
+   y el diálogo de confirmación. Depende de storage.js y auth.js.
+   ========================================================================== */
+
+// Muestra un aviso flotante ("toast") que desaparece a los 3 segundos.
+// tipo: "exito" o "error" (cambia el color con CSS).
+// El contenedor tiene aria-live para que los lectores de pantalla lo lean.
 function mostrarNotificacion(mensaje, tipo = "exito") {
   let contenedor = document.getElementById("notificaciones");
   if (!contenedor) {
@@ -15,6 +26,8 @@ function mostrarNotificacion(mensaje, tipo = "exito") {
   setTimeout(() => aviso.remove(), 3000);
 }
 
+// Deja un aviso pendiente en sessionStorage para mostrarlo en la SIGUIENTE
+// página (por ejemplo, "Anuncio publicado" después de redirigir al catálogo).
 function notificarAlCargar(mensaje, tipo = "exito") {
   try {
     sessionStorage.setItem("sh_aviso", JSON.stringify({ mensaje, tipo }));
@@ -23,6 +36,7 @@ function notificarAlCargar(mensaje, tipo = "exito") {
   }
 }
 
+// Muestra (y borra) el aviso que dejó la página anterior, si lo hay.
 function mostrarNotificacionPendiente() {
   try {
     const aviso = JSON.parse(sessionStorage.getItem("sh_aviso"));
@@ -33,6 +47,9 @@ function mostrarNotificacionPendiente() {
   }
 }
 
+// Convierte los caracteres especiales de HTML en entidades (&lt; &gt; ...).
+// Se usa SIEMPRE antes de meter texto escrito por usuarios en innerHTML,
+// para evitar que alguien inyecte HTML o scripts (ataque XSS).
 function escaparHTML(texto) {
   return String(texto ?? "")
     .replaceAll("&", "&amp;")
@@ -42,17 +59,20 @@ function escaparHTML(texto) {
     .replaceAll("'", "&#39;");
 }
 
+// 12 -> "€12.00" ; 0 -> "Gratis".
 function formatearPrecio(precio) {
   const numero = Number(precio);
   return numero > 0 ? "€" + numero.toFixed(2) : "Gratis";
 }
 
+// "2026-12-31" -> "31/12/26".
 function formatearFecha(fechaISO) {
   if (!fechaISO) return "";
   const [anio, mes, dia] = fechaISO.slice(0, 10).split("-");
   return `${Number(dia)}/${Number(mes)}/${anio.slice(2)}`;
 }
 
+// "Nicole Perez" -> "NP" (se usa en los avatares circulares).
 function iniciales(nombre) {
   return String(nombre || "?")
     .trim()
@@ -62,6 +82,9 @@ function iniciales(nombre) {
     .join("");
 }
 
+// Quita acentos y pasa a minúsculas para que la búsqueda no distinga
+// "Nervión" de "nervion". normalize("NFD") separa la letra de su tilde
+// y la expresión regular elimina las tildes.
 function normalizarTexto(texto) {
   return String(texto ?? "")
     .normalize("NFD")
@@ -69,6 +92,10 @@ function normalizarTexto(texto) {
     .toLowerCase();
 }
 
+/* ---------- Iconos ---------- */
+
+// Trazos SVG de cada icono. Se dibujan con icono(nombre), así no hace falta
+// cargar archivos de imagen ni una librería de iconos.
 const ICONOS = {
   inicio: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   etiqueta:
@@ -96,16 +123,22 @@ const ICONOS = {
     '<circle cx="10.5" cy="10.5" r="6.5" stroke="var(--azul)"/><path d="M15.5 15.5L21 21" stroke="var(--azul)"/><path d="M8.3 8.3l4.4 4.4M12.7 8.3l-4.4 4.4" stroke="var(--naranja)"/>',
 };
 
+// Devuelve el <svg> completo de un icono. aria-hidden porque es decorativo.
 function icono(nombre) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`;
 }
 
+// Rellena los elementos del HTML que tienen data-icono="nombre".
 function pintarIconos(raiz = document) {
   raiz.querySelectorAll("[data-icono]").forEach((elemento) => {
     elemento.innerHTML = icono(elemento.dataset.icono);
   });
 }
 
+/* ---------- Cabecera y navegación ---------- */
+
+// Enlaces de la navegación de un estudiante. "clave" sirve para marcar
+// la página actual.
 const PAGINAS = [
   { clave: "catalogo", href: "index.html", texto: "Catálogo", icono: "inicio" },
 
@@ -138,6 +171,8 @@ const PAGINAS_ADMIN = [
   PAGINAS[4],
 ];
 
+// Añade aria-current="page" al enlace de la página en la que estamos
+// (el CSS lo usa para resaltarlo y los lectores de pantalla lo anuncian).
 function marcarActual(clave, paginaActiva) {
   return clave === paginaActiva ? ' aria-current="page"' : "";
 }
@@ -149,6 +184,7 @@ function globoMensajes(clave) {
     : "";
 }
 
+// Actualiza el número de mensajes sin leer ("9+" si hay más de 9).
 function actualizarGloboMensajes(usuarioId) {
   const total = contarMensajesNoLeidos(usuarioId);
   document.querySelectorAll("[data-globo-mensajes]").forEach((globo) => {
@@ -158,6 +194,10 @@ function actualizarGloboMensajes(usuarioId) {
   });
 }
 
+// Lo primero que llama cada página. Comprueba que haya sesión (si no,
+// redirige a login.html), construye la cabecera de escritorio y la barra
+// inferior de móvil según el rol, y activa el menú de usuario.
+// Devuelve el usuario activo, o null si no hay sesión.
 function montarLayout(paginaActiva) {
   const usuario = requerirSesion();
   if (!usuario) return null;
@@ -174,6 +214,8 @@ function montarLayout(paginaActiva) {
     )
     .join("");
 
+  // Opciones del menú "Cambiar de usuario (demo)" para probar la app
+  // con distintas cuentas sin cerrar sesión.
   const otrosUsuarios = obtenerUsuarios()
     .filter((u) => u.id !== usuario.id)
     .map(
@@ -184,6 +226,8 @@ function montarLayout(paginaActiva) {
     )
     .join("");
 
+  // Cabecera: se crea con una plantilla de texto (template literal) y
+  // todos los datos del usuario pasan por escaparHTML().
   const cabecera = document.createElement("header");
   cabecera.className = "cabecera";
   cabecera.innerHTML = `
@@ -224,6 +268,7 @@ function montarLayout(paginaActiva) {
       </div>
     </div>`;
 
+  // Barra de iconos inferior que se ve en móvil (el CSS oculta una u otra).
   const navInferior = document.createElement("nav");
   navInferior.className = "nav-inferior";
   navInferior.setAttribute("aria-label", "Navegación principal");
@@ -312,6 +357,10 @@ function confirmar({
   });
 }
 
+/* ---------- Menú del avatar ---------- */
+
+// Abre/cierra el menú del avatar. Se cierra al hacer clic fuera o con Escape,
+// y aria-expanded indica a los lectores de pantalla si está abierto.
 function activarMenuUsuario(cabecera) {
   const boton = cabecera.querySelector(".avatar");
   const panel = cabecera.querySelector(".menu-usuario__panel");

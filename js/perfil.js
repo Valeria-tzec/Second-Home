@@ -1,11 +1,23 @@
+/* ==========================================================================
+   perfil.js — Página "Mi perfil" (perfil.html)
+   --------------------------------------------------------------------------
+   Muestra los datos del usuario y permite editarlos en un formulario
+   desplegable (nombre, universidad, zona preferida y periodo de intercambio).
+   ========================================================================== */
+
+// montarLayout() pinta la cabecera y devuelve el usuario con sesión (o null).
 const usuarioPerfil = montarLayout("perfil");
 
 const PERIODOS_INTERCAMBIO = ["1 semestre", "2 semestres", "Curso completo"];
 
+// Si un dato está vacío se muestra "Sin indicar".
 function textoODefecto(valor) {
   return valor && String(valor).trim() ? valor : "Sin indicar";
 }
 
+// Genera las <option> de un select dejando marcada la opción actual.
+// Si el usuario tenía un valor que ya no está en la lista, se añade al
+// principio para no perderlo al editar.
 function opcionesHTML(opciones, valorActual) {
   const lista = valorActual && !opciones.includes(valorActual) ? [valorActual, ...opciones] : opciones;
   return lista
@@ -13,6 +25,7 @@ function opcionesHTML(opciones, valorActual) {
     .join("");
 }
 
+// Guarda los cambios del perfil en la lista de usuarios de LocalStorage.
 function actualizarDatosUsuario(id, cambios) {
   const usuarios = obtenerUsuarios();
   const indice = usuarios.findIndex((usuario) => usuario.id === id);
@@ -22,6 +35,7 @@ function actualizarDatosUsuario(id, cambios) {
 }
 
 if (usuarioPerfil) {
+  // Referencias a los elementos del HTML, agrupadas en un objeto "el".
   const el = {
     avatar: document.getElementById("perfil-avatar"),
     nombre: document.getElementById("perfil-nombre"),
@@ -49,6 +63,7 @@ if (usuarioPerfil) {
     el.periodo.textContent = textoODefecto(usuario.periodoIntercambio);
   }
 
+  // Muestra u oculta el formulario de edición y lo rellena con los datos actuales.
   function abrirFormulario(abierto) {
     el.form.hidden = !abierto;
     el.botonEditar.setAttribute("aria-expanded", String(abierto));
@@ -68,6 +83,8 @@ if (usuarioPerfil) {
   el.cancelar.addEventListener("click", () => abrirFormulario(false));
   el.salir.addEventListener("click", cerrarSesionYSalir);
 
+  // Al guardar: se valida el nombre, se guardan los cambios y se recarga
+  // la página para que la cabecera muestre el nombre nuevo.
   el.form.addEventListener("submit", (evento) => {
     evento.preventDefault();
     const nombre = el.campoNombre.value.trim();

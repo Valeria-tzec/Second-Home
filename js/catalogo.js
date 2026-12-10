@@ -1,6 +1,16 @@
+/* ==========================================================================
+   catalogo.js — Página principal: catálogo de anuncios (index.html)
+   --------------------------------------------------------------------------
+   Muestra las tarjetas de productos con búsqueda por texto, filtros
+   (zona, categoría, modalidad, precio) y ordenación. Los filtros elegidos
+   se guardan en sessionStorage para conservarlos al volver de un anuncio.
+   ========================================================================== */
+
+// El slider de precio llega hasta 50 €; en 50 significa "sin límite".
 const PRECIO_SIN_LIMITE = 50;
 const SE_VAN_PRONTO = "Se van pronto";
 
+// Estado inicial de los filtros (también se usa para "Limpiar filtros").
 const FILTROS_INICIALES = {
   texto: "",
   zona: "",
@@ -10,6 +20,8 @@ const FILTROS_INICIALES = {
   orden: "recientes",
 };
 
+// Devuelve true si un producto pasa TODOS los filtros activos.
+// Un filtro vacío ("") significa "todas las opciones".
 function cumpleFiltros(producto, f) {
   if (f.zona && producto.zona !== f.zona) return false;
   if (f.categoria && producto.categoria !== f.categoria) return false;
@@ -27,6 +39,8 @@ function cumpleFiltros(producto, f) {
     return false;
   }
 
+  // Búsqueda por texto: cada palabra escrita debe aparecer en el título,
+  // la descripción o la categoría (sin importar acentos ni mayúsculas).
   if (f.texto.trim()) {
     const contenido = normalizarTexto(
       [producto.titulo, producto.descripcion, producto.categoria].join(" "),
@@ -37,6 +51,7 @@ function cumpleFiltros(producto, f) {
   return true;
 }
 
+// Funciones de comparación para .sort() según el orden elegido.
 const ORDENES = {
   recientes: (a, b) =>
     (b.fechaCreacion || "").localeCompare(a.fechaCreacion || ""),
@@ -44,6 +59,8 @@ const ORDENES = {
   "precio-desc": (a, b) => Number(b.precio) - Number(a.precio),
 };
 
+// Aplica filtros y orden. Los vendidos siempre van al final de la lista.
+// Se usa [...productos] para trabajar con una copia y no modificar el original.
 function filtrarYOrdenar(productos, f) {
   const comparar = ORDENES[f.orden] || ORDENES.recientes;
 
@@ -59,6 +76,7 @@ function filtrarYOrdenar(productos, f) {
     });
 }
 
+// Número que aparece en el botón "Filtros" (la búsqueda y el orden no cuentan).
 function contarFiltrosActivos(f) {
   return [
     f.zona,
@@ -68,12 +86,15 @@ function contarFiltrosActivos(f) {
   ].filter(Boolean).length;
 }
 
+// Texto de la insignia naranja: "Último día", "Queda 1 día", "Quedan 5 días".
 function textoSeVaPronto(producto) {
   const dias = diasParaCaducar(producto);
   if (dias === 0) return "Último día";
   return dias === 1 ? "Queda 1 día" : `Quedan ${dias} días`;
 }
 
+// Construye el HTML de una tarjeta del catálogo. Toda la tarjeta es un
+// enlace a producto.html?id=... (encodeURIComponent protege el id en la URL).
 function tarjetaHTML(producto) {
   const vendido = producto.estado === "Vendido";
   const insignias = [];
@@ -111,6 +132,8 @@ function tarjetaHTML(producto) {
     </a>`;
 }
 
+// Botones "chip" de un grupo de filtros. aria-pressed indica cuál está
+// seleccionado (el CSS lo resalta y los lectores de pantalla lo anuncian).
 function chipsHTML(opciones, valorActual, textoTodas) {
   return [
     { valor: "", texto: textoTodas },
@@ -123,6 +146,9 @@ function chipsHTML(opciones, valorActual, textoTodas) {
     .join("");
 }
 
+/* ---------- Código de la página ---------- */
+
+// Solo se ejecuta si estamos en la página del catálogo.
 const usuarioCatalogo = document.querySelector(".pagina-catalogo")
   ? montarLayout("catalogo")
   : null;
@@ -156,6 +182,8 @@ if (usuarioCatalogo) {
     vacioTodo: document.getElementById("vacio-todo"),
   };
 
+  // Recupera los filtros guardados en sessionStorage (duran mientras la
+  // pestaña siga abierta). Si el JSON está dañado, se empieza de cero.
   let filtros = { ...FILTROS_INICIALES };
   try {
     filtros = {
@@ -166,6 +194,8 @@ if (usuarioCatalogo) {
     filtros = { ...FILTROS_INICIALES };
   }
 
+  // Único punto para cambiar filtros: actualiza el estado, lo guarda y
+  // vuelve a pintar todo. Así la pantalla siempre refleja el estado actual.
   function cambiarFiltros(cambios) {
     filtros = { ...filtros, ...cambios };
     try {
@@ -176,6 +206,7 @@ if (usuarioCatalogo) {
     renderizar();
   }
 
+  // Pinta el panel de filtros (chips, slider de precio y orden).
   function renderizarPanel() {
     el.zona.innerHTML = chipsHTML(
       catalogos.zonasSevilla,
@@ -207,6 +238,7 @@ if (usuarioCatalogo) {
     el.contador.textContent = activos;
   }
 
+  // Fila de chips con los filtros activos; al pulsar uno se quita ese filtro.
   function renderizarActivos() {
     const chips = [];
     if (filtros.zona) chips.push({ clave: "zona", texto: filtros.zona });
@@ -232,6 +264,8 @@ if (usuarioCatalogo) {
     el.activos.hidden = chips.length === 0;
   }
 
+  // Pinta las tarjetas y, si no hay resultados, el mensaje de "vacío"
+  // adecuado (catálogo vacío o filtros sin coincidencias).
   function renderizarResultados() {
     const visibles = obtenerProductosCatalogo();
     const resultados = filtrarYOrdenar(visibles, filtros);
@@ -260,6 +294,9 @@ if (usuarioCatalogo) {
     }
   }
 
+  // Vuelve a pintar la página completa. Como innerHTML recrea los botones,
+  // se recuerda qué chip tenía el foco y se le devuelve después
+  // (importante para quien navega con teclado).
   function renderizar() {
     const enfocado = document.activeElement;
     const grupo = enfocado?.closest?.("#panel-filtros .chips")?.id;
@@ -276,6 +313,7 @@ if (usuarioCatalogo) {
     }
   }
 
+  // Abre/cierra el panel lateral de filtros y bloquea el scroll de fondo.
   function abrirPanel(abierto) {
     el.panel.classList.toggle("filtros--abierto", abierto);
     el.fondo.hidden = !abierto;
@@ -285,6 +323,9 @@ if (usuarioCatalogo) {
     else el.abrir.focus();
   }
 
+  /* ---------- Eventos ---------- */
+
+  // "input" se dispara con cada tecla: la búsqueda filtra mientras se escribe.
   el.buscar.addEventListener("input", () =>
     cambiarFiltros({ texto: el.buscar.value }),
   );
@@ -296,6 +337,8 @@ if (usuarioCatalogo) {
   );
 
   [
+    // Delegación de eventos: un solo listener por grupo de chips en lugar de
+    // uno por botón; con closest() se averigua qué chip se pulsó.
     [el.zona, "zona"],
     [el.categoria, "categoria"],
     [el.modalidad, "modalidad"],
@@ -314,6 +357,7 @@ if (usuarioCatalogo) {
       });
   });
 
+  // "Limpiar" quita los filtros pero conserva la búsqueda y el orden.
   const limpiarFiltros = () =>
     cambiarFiltros({
       ...FILTROS_INICIALES,
@@ -338,6 +382,10 @@ if (usuarioCatalogo) {
       abrirPanel(false);
   });
 
+  // Si una foto no carga (por ejemplo, una URL externa caída), se cambia
+  // por el placeholder. El evento "error" no burbujea, por eso se escucha
+  // en fase de captura (tercer parámetro true). data-respaldo evita un
+  // bucle infinito si también fallara el placeholder.
   el.rejilla.addEventListener(
     "error",
     (evento) => {
@@ -350,6 +398,7 @@ if (usuarioCatalogo) {
     true,
   );
 
+  // Si en otra pestaña se publica o edita un anuncio, el catálogo se actualiza.
   window.addEventListener("storage", (evento) => {
     if (evento.key === CLAVES.productos) renderizar();
   });

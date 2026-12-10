@@ -1,7 +1,18 @@
+/* ==========================================================================
+   publicar.js — Publicar o editar un anuncio (publicar.html)
+   --------------------------------------------------------------------------
+   La misma página sirve para las dos cosas: si la URL trae ?editar=<id>,
+   el formulario se rellena con ese anuncio y al guardar se actualiza;
+   si no, se crea un anuncio nuevo.
+   ========================================================================== */
+
+// URLSearchParams lee los parámetros de la URL (lo que va después de "?").
+// Al editar, en la navegación se resalta "Mis anuncios" en vez de "Publicar".
 const parametrosPublicar = new URLSearchParams(window.location.search);
 const idEditar = parametrosPublicar.get("editar");
 const usuarioPublicar = montarLayout(idEditar ? "mis-anuncios" : "publicar");
 
+// Solo el dueño del anuncio o el administrador pueden editarlo.
 function puedeEditar(producto, usuario) {
   return (
     Boolean(producto) &&
@@ -9,6 +20,7 @@ function puedeEditar(producto, usuario) {
   );
 }
 
+// Rellena un <select> con las opciones de un catálogo.
 function llenarSelect(select, opciones, textoVacio) {
   select.innerHTML =
     `<option value="">${textoVacio}</option>` +
@@ -17,6 +29,7 @@ function llenarSelect(select, opciones, textoVacio) {
       .join("");
 }
 
+// Prepara el formulario. "producto" es null al publicar uno nuevo.
 function iniciarFormulario(usuario, producto) {
   const catalogos = obtenerCatalogos();
   const el = {
@@ -39,11 +52,13 @@ function iniciarFormulario(usuario, producto) {
     enviar: document.getElementById("enviar"),
   };
 
+  // Foto actual del anuncio (base64 o URL). Cambia si se elige otra.
   let imagen = producto ? producto.imagen : "";
 
   llenarSelect(el.categoria, catalogos.categorias, "Elige una categoría");
   llenarSelect(el.zona, catalogos.zonasSevilla, "Elige una zona");
   llenarSelect(el.modalidad, catalogos.etiquetas, "Elige una modalidad");
+  // La fecha límite no puede ser anterior a hoy.
   el.hasta.min = fechaLocalISO();
 
   // Ningún anuncio puede durar más allá del cuatrimestre actual
@@ -52,12 +67,22 @@ function iniciarFormulario(usuario, producto) {
   document.getElementById("hasta-ayuda").textContent =
     `Como máximo hasta el ${formatearFecha(finCuatrimestre)}, cuando termina el cuatrimestre.`;
 
+  // Si la vista previa no carga (URL externa caída), se usa el placeholder.
+  el.fotoVista.addEventListener("error", () => {
+    if (!el.fotoVista.dataset.respaldo) {
+      el.fotoVista.dataset.respaldo = "1";
+      el.fotoVista.src = "img/placeholder.svg";
+    }
+  });
+
+  // Vista previa de la foto dentro del formulario.
   function mostrarFoto(src) {
     el.fotoVista.src = rutaImagen(src);
     el.fotoVista.hidden = false;
     el.fotoTexto.textContent = "Cambiar foto";
   }
 
+  // Modo edición: se cambian textos y se rellenan los campos.
   if (producto) {
     el.tituloPagina.textContent = "Editar anuncio";
     document.title = "Editar anuncio | SecondHome";
@@ -80,6 +105,8 @@ function iniciarFormulario(usuario, producto) {
     el.zona.value = usuario.zonaPreferida || "";
   }
 
+  // Al elegir una foto se comprime con comprimirImagen() (imagenes.js).
+  // async/await espera a que termine la compresión sin congelar la página.
   el.foto.addEventListener("change", async () => {
     const archivo = el.foto.files[0];
     if (!archivo) return;
@@ -95,10 +122,13 @@ function iniciarFormulario(usuario, producto) {
     }
   });
 
+  // Si se elige "Donación/Regalo", el precio se pone a 0 automáticamente.
   el.modalidad.addEventListener("change", () => {
     if (el.modalidad.value === "Donación/Regalo") el.precio.value = 0;
   });
 
+  // Reúne los valores del formulario en un objeto. El precio se redondea
+  // a 2 decimales; si está vacío queda NaN para que la validación lo detecte.
   function leerFormulario() {
     return {
       titulo: el.titulo.value.trim(),
@@ -115,6 +145,8 @@ function iniciarFormulario(usuario, producto) {
     };
   }
 
+  // Validaciones del formulario. Devuelve [campo, mensaje] con el primer
+  // error encontrado, o null si todo está bien.
   function validar(datos) {
     if (datos.titulo.length < 3)
       return [el.titulo, "El título debe tener al menos 3 caracteres"];
@@ -145,6 +177,8 @@ function iniciarFormulario(usuario, producto) {
     return null;
   }
 
+  // Envío del formulario: preventDefault() evita que el navegador recargue
+  // la página; luego se valida y se guarda en LocalStorage.
   el.form.addEventListener("submit", (evento) => {
     evento.preventDefault();
     el.form
@@ -192,6 +226,10 @@ function iniciarFormulario(usuario, producto) {
   });
 }
 
+/* ---------- Código de la página ---------- */
+
+// El administrador solo modera: puede editar anuncios, pero no publicar.
+// location.replace() redirige sin dejar esta página en el historial.
 if (usuarioPublicar?.rol === "administrador" && !idEditar) {
   notificarAlCargar("El administrador no publica anuncios", "error");
   window.location.replace("admin.html");
