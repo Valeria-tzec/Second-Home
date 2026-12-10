@@ -40,15 +40,6 @@ function generarId(prefijo) {
   );
 }
 
-function generarId(prefijo) {
-  return (
-    prefijo +
-    "_" +
-    Date.now().toString(36) +
-    Math.random().toString(36).slice(2, 6)
-  );
-}
-
 function inicializarDatos() {
   if (leer(CLAVES.iniciado, false)) return;
   guardar(CLAVES.catalogos, CATALOGOS_SEMILLA);
