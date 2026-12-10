@@ -36,6 +36,7 @@ body.pagina-publicar {
 
 .campo {
   display: grid;
+  align-content: start;
   gap: 0.4rem;
   min-width: 0;
   margin: 0;
