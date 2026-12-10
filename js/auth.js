@@ -1,5 +1,16 @@
+/* ==========================================================================
+   auth.js — Inicio de sesión y control de acceso
+   --------------------------------------------------------------------------
+   Valida el correo institucional, crea o recupera al estudiante, valida al
+   administrador y protege las páginas que requieren sesión.
+   Al final del archivo está el código que solo corre en login.html.
+   ========================================================================== */
+
+// Formato básico de correo: texto@dominio.algo (sin espacios).
 const REGEX_CORREO = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
 
+// Comprueba que el dominio del correo sea de una universidad permitida
+// (o un subdominio de ella, p. ej. "alum.us.es" termina en ".us.es").
 function esCorreoInstitucional(correo) {
   if (!REGEX_CORREO.test(correo)) return false;
   const dominio = correo.split("@")[1].toLowerCase();
@@ -8,6 +19,10 @@ function esCorreoInstitucional(correo) {
   );
 }
 
+// Login de estudiante con nombre + correo institucional.
+// Si el correo no existe, se registra automáticamente un usuario nuevo.
+// Devuelve { ok: true, usuario } o { ok: false, error } para que la página
+// muestre el mensaje adecuado.
 function iniciarSesionEstudiante(nombre, correo) {
   nombre = nombre.trim();
   correo = correo.trim().toLowerCase();
@@ -24,6 +39,8 @@ function iniciarSesionEstudiante(nombre, correo) {
   const usuarios = obtenerUsuarios();
   let usuario = usuarios.find((u) => u.correo === correo);
 
+  // El dominio del equipo (@secondhome.es) está reservado al administrador:
+  // nadie puede crear un estudiante con él ni entrar como admin por aquí.
   if (correo.endsWith("@secondhome.es") && usuario?.rol !== "administrador") {
     return {
       ok: false,
@@ -58,6 +75,8 @@ function iniciarSesionEstudiante(nombre, correo) {
   return { ok: true, usuario };
 }
 
+// Login del administrador: correo + contraseña y rol "administrador".
+// (Al ser una demo sin servidor, la contraseña está en los datos semilla.)
 function iniciarSesionAdmin(correo, password) {
   correo = correo.trim().toLowerCase();
   const admin = obtenerUsuarios().find(
@@ -75,11 +94,13 @@ function iniciarSesionAdmin(correo, password) {
   return { ok: true, usuario: admin };
 }
 
+// Cambia la sesión a otro usuario existente (botones de demostración).
 function cambiarUsuarioDemo(id) {
   if (!obtenerUsuarioPorId(id)) return false;
   return establecerUsuarioActivo(id);
 }
 
+// Protege las páginas internas: sin sesión, redirige al login.
 function requerirSesion() {
   const usuario = obtenerUsuarioActivo();
   if (!usuario) {
@@ -94,6 +115,10 @@ function cerrarSesionYSalir() {
   window.location.href = "login.html";
 }
 
+/* ---------- Código de la página login.html ---------- */
+
+// auth.js se carga en todas las páginas, pero este bloque solo se ejecuta
+// si existe el formulario de estudiante, es decir, en login.html.
 const formEstudiante = document.getElementById("form-estudiante");
 
 if (formEstudiante) {
@@ -104,6 +129,7 @@ if (formEstudiante) {
   const inputNombre = document.getElementById("nombre");
   const checkRecordar = document.getElementById("recordar");
 
+  // "Recordarme": si se guardó antes, se rellenan nombre y correo.
   const recordado = obtenerRecordado();
   if (recordado) {
     inputCorreo.value = recordado.correo;
@@ -140,6 +166,7 @@ if (formEstudiante) {
     window.location.href = "admin.html";
   });
 
+  // Enlace para alternar entre el formulario de estudiante y el de administrador.
   document.querySelectorAll("[data-alternar-login]").forEach((enlace) => {
     enlace.addEventListener("click", (evento) => {
       evento.preventDefault();
@@ -148,6 +175,7 @@ if (formEstudiante) {
     });
   });
 
+  // Botones de acceso rápido con los usuarios de prueba.
   document.querySelectorAll("[data-usuario]").forEach((boton) => {
     boton.addEventListener("click", () => {
       cambiarUsuarioDemo(boton.dataset.usuario);

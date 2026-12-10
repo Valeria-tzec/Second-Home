@@ -1,5 +1,14 @@
+/* ==========================================================================
+   chat.js — Mensajería entre comprador y vendedor (mensajes.html)
+   --------------------------------------------------------------------------
+   A la izquierda, la bandeja con todas las conversaciones (con búsqueda y
+   filtro Comprando / Vendiendo). A la derecha, la conversación abierta,
+   que se elige con la URL: mensajes.html?producto=<id>&comprador=<id>.
+   ========================================================================== */
+
 // Todos los mensajes se van a guardar en LocalStorage (clave sh_mensajes)
 
+// Mensajes rápidos que se ofrecen al comprador cuando el chat está vacío.
 const SUGERENCIAS = [
   "¡Hola! ¿Sigue disponible?",
   "¿Cuándo podría recogerlo?",
@@ -8,6 +17,7 @@ const SUGERENCIAS = [
 
 /* -- Fechas y horas -- */
 
+// "14:05" con el formato de hora de España.
 function formatearHora(fechaHora) {
   return new Date(fechaHora).toLocaleTimeString("es-ES", {
     hour: "2-digit",
@@ -15,6 +25,8 @@ function formatearHora(fechaHora) {
   });
 }
 
+// Días de calendario entre una fecha y hoy (se ponen ambas a las 00:00
+// para comparar solo el día, no la hora).
 function diasDesde(fechaHora) {
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
@@ -23,6 +35,8 @@ function diasDesde(fechaHora) {
   return Math.round((hoy - dia) / 86400000);
 }
 
+// Momento del último mensaje en la bandeja: hora si es de hoy, "Ayer",
+// el día de la semana si es de esta semana, o la fecha si es más antiguo.
 function formatearMomento(fechaHora) {
   const dias = diasDesde(fechaHora);
   if (dias === 0) return formatearHora(fechaHora);
@@ -36,6 +50,7 @@ function formatearMomento(fechaHora) {
   return formatearFecha(fechaLocalISO(new Date(fechaHora)));
 }
 
+// Texto de los separadores dentro del chat: "Hoy", "Ayer" o "5 de diciembre de 2026".
 function formatearDia(fechaHora) {
   const dias = diasDesde(fechaHora);
   if (dias === 0) return "Hoy";
@@ -49,6 +64,9 @@ function formatearDia(fechaHora) {
 
 /* -- Datos -- */
 
+// A partir de la URL decide qué conversación abrir y si el usuario puede verla.
+// Devuelve null (ninguna abierta), { error } con el motivo, o los datos
+// de la conversación. Si no viene ?comprador=, el comprador es el propio usuario.
 function resolverConversacion(usuario) {
   const parametros = new URLSearchParams(window.location.search);
   const productoId = parametros.get("producto");
@@ -80,6 +98,7 @@ function resolverConversacion(usuario) {
   return { productoId, compradorId, vendedorId, producto };
 }
 
+// Mensajes de la conversación abierta, del más antiguo al más nuevo.
 function obtenerMensajesDe(conversacion) {
   return obtenerMensajes()
     .filter(
@@ -99,6 +118,8 @@ function puedeEscribir(conversacion, mensajes) {
   return disponible || mensajes.length > 0;
 }
 
+// La otra persona del chat: si yo compro es el vendedor, y al revés.
+// Si su cuenta se eliminó, se muestra un usuario genérico.
 function otroParticipante(conversacion, usuario) {
   const otroId =
     usuario.id === conversacion.compradorId
@@ -107,11 +128,14 @@ function otroParticipante(conversacion, usuario) {
   return obtenerUsuarioPorId(otroId) || { nombre: "Usuario", universidad: "" };
 }
 
+// URL que abre una conversación concreta.
 function enlaceConversacion(productoId, compradorId) {
   return `mensajes.html?producto=${encodeURIComponent(productoId)}&comprador=${encodeURIComponent(compradorId)}`;
 }
 
 /* -- Bandeja -- */
+// Elemento de la bandeja: miniatura del producto con el avatar de la otra
+// persona, último mensaje, hora y número de mensajes sin leer.
 function itemConversacionHTML(conversacion, usuario, activa) {
   const producto = obtenerProductoPorId(conversacion.productoId);
   const otro = otroParticipante(conversacion, usuario);
@@ -145,6 +169,7 @@ function itemConversacionHTML(conversacion, usuario, activa) {
     </li>`;
 }
 
+// Búsqueda en la bandeja por nombre, título del producto o último mensaje.
 function coincideBusqueda(conversacion, usuario, texto) {
   if (!texto.trim()) return true;
   const producto = obtenerProductoPorId(conversacion.productoId);
@@ -163,6 +188,8 @@ function coincideBusqueda(conversacion, usuario, texto) {
 
 /* -- Conversación abierta -- */
 
+// Burbujas del chat. Inserta un separador de fecha cada vez que cambia el día.
+// Los mensajes propios muestran "Enviado" o "Leído".
 function mensajesHTML(mensajes, usuario, otro) {
   let diaAnterior = "";
   return mensajes
@@ -185,6 +212,7 @@ function mensajesHTML(mensajes, usuario, otro) {
     .join("");
 }
 
+// Cabecera del chat (persona con la que se habla) y resumen del producto.
 function cabeceraConversacionHTML(conversacion, usuario, otro) {
   const rolDelOtro =
     usuario.id === conversacion.compradorId ? "Vendedor/a" : "Comprador/a";
@@ -220,6 +248,8 @@ function cabeceraConversacionHTML(conversacion, usuario, otro) {
     ${resumenProducto}`;
 }
 
+// Caja para escribir. Si el artículo ya no está disponible y no hay
+// mensajes previos, se muestra un aviso en lugar del formulario.
 function formularioHTML(conversacion, mensajes, usuario) {
   if (!puedeEscribir(conversacion, mensajes)) {
     return '<p class="conversacion__bloqueado">Este artículo ya no está disponible, así que no se pueden iniciar chats nuevos.</p>';
@@ -242,6 +272,7 @@ function formularioHTML(conversacion, mensajes, usuario) {
 
 /* -- Página -- */
 
+// Solo se ejecuta en mensajes.html.
 const usuarioChat = document.querySelector(".pagina-mensajes")
   ? montarLayout("mensajes")
   : null;
@@ -258,6 +289,7 @@ if (usuarioChat) {
     vaciaBoton: document.getElementById("bandeja-vacia-boton"),
     conversacion: document.getElementById("conversacion"),
   };
+  // Estado de la bandeja: texto buscado y filtro (todos / comprando / vendiendo).
   const estadoBandeja = { texto: "", rol: "todos" };
   const abierta = resolverConversacion(usuarioChat);
 
@@ -271,6 +303,7 @@ if (usuarioChat) {
     actualizarGloboMensajes(usuarioChat.id);
   }
 
+  // Pinta la lista de conversaciones aplicando búsqueda y filtro.
   function renderizarBandeja() {
     const todas = obtenerConversacionesDeUsuario(usuarioChat.id);
     const visibles = todas.filter(
@@ -314,6 +347,8 @@ if (usuarioChat) {
     });
   }
 
+  // Pinta la parte derecha. En móvil, la clase chat-abierto hace que se vea
+  // el chat a pantalla completa en lugar de la bandeja.
   function renderizarConversacion() {
     document.body.classList.toggle("chat-abierto", Boolean(abierta));
 
@@ -351,6 +386,8 @@ if (usuarioChat) {
     activarFormulario();
   }
 
+  // Pinta solo la lista de mensajes (sin rehacer el formulario, para no
+  // borrar lo que la persona está escribiendo).
   function pintarMensajes() {
     const mensajes = obtenerMensajesDe(abierta);
     const otro = otroParticipante(abierta, usuarioChat);
@@ -365,6 +402,7 @@ if (usuarioChat) {
     cuerpo.scrollTop = cuerpo.scrollHeight;
   }
 
+  // Envío de mensajes y botones de sugerencias.
   function activarFormulario() {
     const form = document.getElementById("form-mensaje");
     if (!form) return;
@@ -405,6 +443,8 @@ if (usuarioChat) {
       });
     });
   }
+
+  // Búsqueda y filtro de la bandeja.
   el.buscar.addEventListener("input", () => {
     estadoBandeja.texto = el.buscar.value;
     renderizarBandeja();
@@ -414,6 +454,22 @@ if (usuarioChat) {
     if (!chip) return;
     estadoBandeja.rol = chip.dataset.rol;
     renderizarBandeja();
+  });
+
+  // Fotos que no cargan (bandeja y resumen del producto): se cambian por el
+  // placeholder. "error" no burbujea: se escucha en fase de captura (true).
+  [el.lista, el.conversacion].forEach((zona) => {
+    zona.addEventListener(
+      "error",
+      (evento) => {
+        const imagen = evento.target;
+        if (imagen.tagName === "IMG" && !imagen.dataset.respaldo) {
+          imagen.dataset.respaldo = "1";
+          imagen.src = "img/placeholder.svg";
+        }
+      },
+      true,
+    );
   });
 
   // Si otra pestaña envía un mensaje o cambia un anuncio, actualizamos la

@@ -1,3 +1,15 @@
+/* ==========================================================================
+   seedData.js — Datos de ejemplo (semilla)
+   --------------------------------------------------------------------------
+   Datos con los que arranca la aplicación la primera vez que se abre:
+   catálogos, usuarios de prueba, anuncios y mensajes. storage.js los copia
+   a LocalStorage una sola vez (ver inicializarDatos()). Es el primer script
+   que se carga en todas las páginas.
+   ========================================================================== */
+
+// Devuelve la fecha de hoy + N días (o - N si es negativo) en formato AAAA-MM-DD.
+// Así los anuncios de ejemplo siempre tienen fechas relativas a hoy y la demo
+// no se queda "vieja" con el paso del tiempo.
 function fechaEnDias(dias) {
   const f = new Date();
   f.setDate(f.getDate() + dias);
@@ -8,6 +20,19 @@ function fechaEnDias(dias) {
   return `${f.getFullYear()}-${mes}-${dia}`;
 }
 
+// Construye la dirección de una foto de Wikimedia Commons a partir del nombre
+// del archivo. Special:FilePath redirige a la imagen y ?width=640 pide una
+// versión reducida (carga más rápido que la original).
+function imagenWikimedia(nombreArchivo) {
+  return (
+    "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+    encodeURIComponent(nombreArchivo) +
+    "?width=640"
+  );
+}
+
+// Listas fijas que alimentan los selects y filtros de la aplicación.
+// dominiosPermitidos: solo se puede entrar con correos de estas universidades.
 const CATALOGOS_SEMILLA = {
   zonasSevilla: [
     "Nervión",
@@ -34,6 +59,8 @@ const CATALOGOS_SEMILLA = {
   ],
 };
 
+// Usuarios de prueba. La contraseña solo la usa el administrador;
+// los estudiantes entran con nombre y correo institucional.
 const USUARIOS_SEMILLA = [
   {
     id: "usr_01",
@@ -67,6 +94,10 @@ const USUARIOS_SEMILLA = [
   },
 ];
 
+// Anuncios de ejemplo. Las fotos son imágenes con licencia libre de
+// Wikimedia Commons (autores y licencias en img/CREDITOS.md).
+// El último (perchero) tiene disponibleHasta en el pasado para poder
+// probar la caducidad automática.
 const PRODUCTOS_SEMILLA = [
   {
     id: "prod_101",
@@ -79,7 +110,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Pack de mudanza completo",
     disponibleHasta: fechaEnDias(38),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("22_West_-_home_office.jpg"),
     fechaCreacion: fechaEnDias(-5),
   },
   {
@@ -94,7 +125,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Pack de mudanza completo",
     disponibleHasta: fechaEnDias(20),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("All-Clad_Copper_Core_pots.jpeg"),
     fechaCreacion: fechaEnDias(-3),
   },
   {
@@ -108,7 +139,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Donación/Regalo",
     disponibleHasta: fechaEnDias(4),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("Hatari_standing_fan.jpg"),
     fechaCreacion: fechaEnDias(-1),
   },
   {
@@ -122,7 +153,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Disponible hasta fecha",
     disponibleHasta: fechaEnDias(45),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("Bed_in_Seattle_hotel.jpg"),
     fechaCreacion: fechaEnDias(-10),
   },
   {
@@ -136,7 +167,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Disponible hasta fecha",
     disponibleHasta: fechaEnDias(15),
     estado: "Vendido",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("Panasonic_NN-SD69LS_20220410.jpg"),
     fechaCreacion: fechaEnDias(-12),
   },
   {
@@ -150,7 +181,7 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Disponible hasta fecha",
     disponibleHasta: fechaEnDias(25),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("A_desk_lamp.jpg"),
     fechaCreacion: fechaEnDias(-2),
   },
   {
@@ -164,11 +195,13 @@ const PRODUCTOS_SEMILLA = [
     etiquetaModalidad: "Disponible hasta fecha",
     disponibleHasta: fechaEnDias(-2),
     estado: "Disponible",
-    imagen: "img/placeholder.svg",
+    imagen: imagenWikimedia("Coat_Stand_(30730450175).jpg"),
     fechaCreacion: fechaEnDias(-20),
   },
 ];
 
+// Conversaciones de ejemplo. Una conversación = productoId + compradorId.
+// fechaHora se calcula restando milisegundos a "ahora" (3 600 000 ms = 1 hora).
 const MENSAJES_SEMILLA = [
   {
     id: "msg_501",

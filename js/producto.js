@@ -1,9 +1,21 @@
+/* ==========================================================================
+   producto.js — Detalle de un anuncio (producto.html?id=...)
+   --------------------------------------------------------------------------
+   Muestra foto, precio, etiquetas, datos y vendedor. Los botones de abajo
+   cambian según quién mira: el dueño (editar / mensajes), el administrador
+   (eliminar) o un comprador (contactar al vendedor).
+   ========================================================================== */
+
+// En SecondHome el pago y la entrega siempre se acuerdan en persona.
 const PAGO_Y_ENTREGA = "En persona";
 
+// Lee el parámetro ?id= de la dirección de la página.
 function obtenerIdDeURL() {
   return new URLSearchParams(window.location.search).get("id");
 }
 
+// Etiquetas de colores: modalidad (azul) y "Disponible hasta" (naranja,
+// más intensa si se va pronto). Indica si la fecha es por fin de cuatrimestre.
 function etiquetasHTML(producto) {
   const etiquetas = [];
   if (
@@ -28,6 +40,7 @@ function etiquetasHTML(producto) {
     : "";
 }
 
+// Aviso cuando el anuncio ya no está disponible (vendido o caducado).
 function avisoHTML(producto, esDueno) {
   const estado = estadoVisible(producto);
   if (estado.clase === "vendido") {
@@ -41,6 +54,7 @@ function avisoHTML(producto, esDueno) {
   return "";
 }
 
+// Tarjeta con el avatar, nombre, universidad y periodo del vendedor.
 function vendedorHTML(vendedor) {
   if (!vendedor) return "";
   const datos = [
@@ -59,9 +73,12 @@ function vendedorHTML(vendedor) {
     </section>`;
 }
 
+// Barra de acciones inferior. Cambia según quién ve el anuncio:
+// el dueño, el administrador o un comprador.
 function accionesHTML(producto, usuario) {
   const enlaceEditar = `publicar.html?editar=${encodeURIComponent(producto.id)}`;
 
+  // El dueño: editar el anuncio o ir a sus mensajes (con nº de interesados).
   if (producto.vendedorId === usuario.id) {
     const interesados = obtenerConversacionesDeUsuario(usuario.id).filter(
       (c) => c.productoId === producto.id,
@@ -89,6 +106,7 @@ function accionesHTML(producto, usuario) {
       </button></div>`;
   }
 
+  // Un comprador: ver el chat si ya escribió, o contactar si sigue disponible.
   const yaHayChat = obtenerConversacionesDeUsuario(usuario.id).some(
     (c) => c.productoId === producto.id && c.compradorId === usuario.id,
   );
@@ -106,6 +124,8 @@ function accionesHTML(producto, usuario) {
   return `<div class="detalle__barra">${precio}
     <a class="boton boton--principal" href="${enlaceChat}">${icono("chat")} Contactar al vendedor</a></div>`;
 }
+
+// HTML completo del detalle: galería, información y barra de acciones.
 function detalleHTML(producto, vendedor, usuario) {
   const estado = estadoVisible(producto);
   const esDueno = producto.vendedorId === usuario.id;
@@ -143,6 +163,7 @@ function detalleHTML(producto, vendedor, usuario) {
     </div>`;
 }
 
+// Pantalla cuando el id de la URL no corresponde a ningún anuncio.
 function noEncontradoHTML() {
   return `
     <div class="vacio">
@@ -152,6 +173,8 @@ function noEncontradoHTML() {
       <a class="boton boton--principal" href="index.html">Volver al catálogo</a>
     </div>`;
 }
+
+/* ---------- Código de la página ---------- */
 
 const usuarioDetalle = document.querySelector(".pagina-producto")
   ? montarLayout("producto")
@@ -182,6 +205,8 @@ if (usuarioDetalle) {
       }
     });
 
+    // Botón "volver": si venimos de otra página de SecondHome se usa el
+    // historial (así se conservan los filtros); si no, va al catálogo.
     document.getElementById("volver").addEventListener("click", (evento) => {
       if (document.referrer.startsWith(window.location.origin + "/")) {
         evento.preventDefault();
@@ -190,6 +215,7 @@ if (usuarioDetalle) {
     });
 
     document
+      // Solo existe para el administrador. ?. evita error si el botón no está.
       .getElementById("eliminar-anuncio")
       ?.addEventListener("click", async () => {
         const confirmado = await confirmar({
@@ -206,6 +232,7 @@ if (usuarioDetalle) {
       });
   }
 
+  // Si el anuncio cambia en otra pestaña, se recarga para mostrar lo actual.
   alCambiarDatos([CLAVES.productos, CLAVES.mensajes], () =>
     window.location.reload(),
   );

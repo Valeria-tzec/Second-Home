@@ -1,4 +1,14 @@
+/* ==========================================================================
+   admin.js — Panel de administración (admin.html)
+   --------------------------------------------------------------------------
+   Solo para el rol administrador. Muestra un resumen (anuncios activos,
+   caducados y usuarios) y permite moderar: eliminar anuncios, dar de baja
+   los caducados, eliminar usuarios, entrar como otro usuario y
+   restablecer los datos de demostración.
+   ========================================================================== */
+
 /* -- Datos -- */
+// Igual que estadoVisible(), pero a los caducados les añade la fecha.
 function estadoParaAdmin(producto) {
   const estado = estadoVisible(producto);
   if (estado.clase === "caducado") {
@@ -8,6 +18,7 @@ function estadoParaAdmin(producto) {
   return estado;
 }
 
+// Números de las tarjetas de resumen del panel.
 function contarResumen() {
   const productos = obtenerProductos();
   return {
@@ -19,6 +30,8 @@ function contarResumen() {
   };
 }
 
+// Búsqueda flexible: ...campos (parámetro rest) recibe cualquier número de
+// textos; todas las palabras buscadas deben aparecer en alguno de ellos.
 function coincide(textoBuscado, ...campos) {
   const contenido = normalizarTexto(campos.filter(Boolean).join(" "));
   return normalizarTexto(textoBuscado)
@@ -27,6 +40,7 @@ function coincide(textoBuscado, ...campos) {
     .every((palabra) => contenido.includes(palabra));
 }
 
+// Anuncios de la pestaña elegida ("todos" o "caducados") filtrados por la búsqueda.
 function productosVisibles(vista, texto) {
   let lista = obtenerProductos();
   if (vista === "caducados") {
@@ -51,6 +65,7 @@ function productosVisibles(vista, texto) {
   });
 }
 
+// Usuarios filtrados por la búsqueda; el administrador siempre aparece primero.
 function usuariosVisibles(texto) {
   return obtenerUsuarios()
     .filter((u) => coincide(texto, u.nombre, u.correo, u.universidad))
@@ -60,6 +75,8 @@ function usuariosVisibles(texto) {
 }
 
 /* -- HTML -- */
+// Fila de un anuncio: foto, título (enlace al detalle), vendedor, estado
+// y botón de eliminar.
 function filaProductoHTML(producto) {
   const vendedor = obtenerUsuarioPorId(producto.vendedorId);
 
@@ -94,6 +111,8 @@ function filaProductoHTML(producto) {
     </li>`;
 }
 
+// Fila de un usuario con su actividad. En la fila del propio administrador
+// no hay botones (no se puede eliminar a sí mismo).
 function filaUsuarioHTML(usuario, admin) {
   const anuncios = obtenerProductos().filter(
     (p) => p.vendedorId === usuario.id,
@@ -162,11 +181,14 @@ if (usuarioAdmin && usuarioAdmin.rol !== "administrador") {
     restablecer: document.getElementById("restablecer"),
   };
 
+  // Estado de la página: pestaña activa (todos / caducados / usuarios) y búsqueda.
   const estado = { vista: "todos", texto: "" };
 
+  // El panel empieza oculto en el HTML y solo se muestra al confirmar el rol.
   el.pagina.hidden = false;
   el.nombre.textContent = usuarioAdmin.nombre;
 
+  // Vuelve a pintar resumen, lista, aviso de caducados y mensaje de vacío.
   function renderizar() {
     const resumen = contarResumen();
     el.activos.textContent = resumen.activos;
@@ -215,6 +237,8 @@ if (usuarioAdmin && usuarioAdmin.rol !== "administrador") {
     });
   }
 
+  // Antes de borrar se pide confirmación con el diálogo de ui.js.
+  // confirmar() devuelve una promesa, por eso la función es async y usa await.
   async function eliminarUnProducto(id) {
     const producto = obtenerProductoPorId(id);
     if (!producto) return;
@@ -244,6 +268,8 @@ if (usuarioAdmin && usuarioAdmin.rol !== "administrador") {
     renderizar();
   }
 
+  // Delegación de eventos: los data-atributos del botón indican la acción
+  // (data-eliminar-producto se lee en JS como dataset.eliminarProducto).
   el.lista.addEventListener("click", (evento) => {
     const boton = evento.target.closest("button");
     if (!boton) return;
@@ -259,6 +285,7 @@ if (usuarioAdmin && usuarioAdmin.rol !== "administrador") {
     }
   });
 
+  // Botón "Dar de baja todos" de la pestaña de caducados.
   el.eliminarCaducados.addEventListener("click", async () => {
     const total = obtenerProductosCaducados().length;
     const confirmado = await confirmar({
@@ -274,6 +301,7 @@ if (usuarioAdmin && usuarioAdmin.rol !== "administrador") {
     renderizar();
   });
 
+  // Borra todo lo creado en este navegador y recarga los datos de ejemplo.
   el.restablecer.addEventListener("click", async () => {
     const confirmado = await confirmar({
       titulo: "¿Restablecer los datos?",

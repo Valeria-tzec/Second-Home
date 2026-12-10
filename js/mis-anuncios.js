@@ -1,7 +1,19 @@
+/* ==========================================================================
+   mis-anuncios.js — Página "Mis anuncios" (mis-anuncios.html)
+   --------------------------------------------------------------------------
+   Lista los anuncios del usuario con su estado y permite editarlos,
+   renovarlos (si caducaron), marcarlos como vendidos o eliminarlos.
+   ========================================================================== */
+
+// montarLayout() pinta la cabecera y devuelve el usuario con sesión (o null).
 const usuarioMisAnuncios = montarLayout("mis-anuncios");
 
+// Orden de la lista: primero disponibles, luego caducados y al final vendidos.
 const ORDEN_ESTADOS = { Disponible: 0, Caducado: 1, Vendido: 2 };
 
+// Anuncios del usuario ordenados por estado y, dentro de cada estado,
+// del más reciente al más antiguo (el || aplica el segundo criterio
+// solo cuando el primero da empate, es decir, 0).
 function misProductos(usuario) {
   return obtenerProductos()
     .filter((producto) => producto.vendedorId === usuario.id)
@@ -13,6 +25,9 @@ function misProductos(usuario) {
     );
 }
 
+// Botones de cada anuncio según su estado:
+// caducado -> Renovar + Eliminar ; vendido -> Editar + Eliminar ;
+// disponible -> Editar + Marcar como vendido + Eliminar.
 function accionesHTML(producto, estado) {
   const id = escaparHTML(producto.id);
   const enlaceEditar = `publicar.html?editar=${encodeURIComponent(producto.id)}`;
@@ -30,6 +45,7 @@ function accionesHTML(producto, estado) {
   );
 }
 
+// Tarjeta horizontal de un anuncio con foto, datos, estado y acciones.
 function anuncioHTML(producto) {
   const estado = estadoVisible(producto).texto;
   const textoFecha = estado === "Caducado" ? "Caducó el" : "Expira el";
@@ -55,6 +71,7 @@ if (usuarioMisAnuncios) {
   const textoDialogo = document.getElementById("dialogo-texto");
   let idPorEliminar = null;
 
+  // Pinta la lista completa o el mensaje de "no tienes anuncios".
   function renderizar() {
     const productos = misProductos(usuarioMisAnuncios);
     total.textContent = `(${productos.length} ${productos.length === 1 ? "anuncio publicado" : "anuncios publicados"})`;
@@ -63,6 +80,7 @@ if (usuarioMisAnuncios) {
     sinAnuncios.hidden = productos.length > 0;
   }
 
+  // Comprobación de seguridad: solo se actúa sobre anuncios del propio usuario.
   function productoPropio(id) {
     const producto = obtenerProductoPorId(id);
     return producto && producto.vendedorId === usuarioMisAnuncios.id
@@ -70,6 +88,7 @@ if (usuarioMisAnuncios) {
       : null;
   }
 
+  // Delegación de eventos: un único listener para todos los botones de la lista.
   lista.addEventListener("click", (evento) => {
     const boton = evento.target.closest("[data-accion]");
     if (!boton) return;
@@ -89,6 +108,7 @@ if (usuarioMisAnuncios) {
     }
   });
 
+  // El <dialog> de confirmación devuelve en returnValue el botón pulsado.
   dialogo.addEventListener("close", () => {
     if (dialogo.returnValue === "eliminar" && productoPropio(idPorEliminar)) {
       // eliminarProducto() ya borra también los mensajes de ese anuncio.
@@ -100,6 +120,21 @@ if (usuarioMisAnuncios) {
     dialogo.returnValue = "";
   });
 
+  // Si una foto no carga (por ejemplo, una URL externa caída), se cambia por
+  // el placeholder. "error" no burbujea: se escucha en fase de captura (true).
+  lista.addEventListener(
+    "error",
+    (evento) => {
+      const imagen = evento.target;
+      if (imagen.tagName === "IMG" && !imagen.dataset.respaldo) {
+        imagen.dataset.respaldo = "1";
+        imagen.src = "img/placeholder.svg";
+      }
+    },
+    true,
+  );
+
+  // Si los datos cambian en otra pestaña, se vuelve a pintar la lista.
   window.addEventListener("storage", renderizar);
 
   renderizar();
