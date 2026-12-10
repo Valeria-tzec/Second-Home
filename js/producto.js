@@ -14,10 +14,13 @@ function etiquetasHTML(producto) {
       `<li class="etiqueta etiqueta--azul">${escaparHTML(producto.etiquetaModalidad)}</li>`,
     );
   }
-  if (producto.disponibleHasta && producto.estado !== "Vendido") {
+  if (producto.estado !== "Vendido") {
     const urgente = seVaPronto(producto) ? " etiqueta--urgente" : "";
+    const motivo = bajaPorFinDeCuatrimestre(producto)
+      ? " (fin de cuatrimestre)"
+      : "";
     etiquetas.push(
-      `<li class="etiqueta etiqueta--naranja${urgente}">Disponible hasta ${formatearFecha(producto.disponibleHasta)}</li>`,
+      `<li class="etiqueta etiqueta--naranja${urgente}">Disponible hasta ${formatearFecha(fechaDeBaja(producto))}${motivo}</li>`,
     );
   }
   return etiquetas.length
@@ -203,8 +206,6 @@ if (usuarioDetalle) {
       });
   }
 
-  // Si otra pestaña edita, vende o borra este anuncio, recargamos para
-  // mostrar su estado real (y los botones que corresponden).
   alCambiarDatos([CLAVES.productos, CLAVES.mensajes], () =>
     window.location.reload(),
   );

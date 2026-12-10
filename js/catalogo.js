@@ -102,7 +102,7 @@ function tarjetaHTML(producto) {
         <h3 class="tarjeta__titulo">${escaparHTML(producto.titulo)}</h3>
         <p class="tarjeta__meta">
           ${icono("ubicacion")}
-          <span>${escaparHTML(producto.zona)} · Hasta ${formatearFecha(producto.disponibleHasta)}</span>
+          <span>${escaparHTML(producto.zona)} · Hasta ${formatearFecha(fechaDeBaja(producto))}</span>
         </p>
         <p class="tarjeta__precio">
           ${vendido ? '<span class="solo-lector">Vendido, precio anterior </span>' : ""}${formatearPrecio(producto.precio)}

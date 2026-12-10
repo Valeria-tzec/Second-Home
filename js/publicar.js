@@ -46,6 +46,12 @@ function iniciarFormulario(usuario, producto) {
   llenarSelect(el.modalidad, catalogos.etiquetas, "Elige una modalidad");
   el.hasta.min = fechaLocalISO();
 
+  // Ningún anuncio puede durar más allá del cuatrimestre actual
+  const finCuatrimestre = finDeCuatrimestre();
+  el.hasta.max = finCuatrimestre;
+  document.getElementById("hasta-ayuda").textContent =
+    `Como máximo hasta el ${formatearFecha(finCuatrimestre)}, cuando termina el cuatrimestre.`;
+
   function mostrarFoto(src) {
     el.fotoVista.src = rutaImagen(src);
     el.fotoVista.hidden = false;
@@ -60,7 +66,8 @@ function iniciarFormulario(usuario, producto) {
     el.grupoEstado.hidden = false;
     el.titulo.value = producto.titulo;
     el.precio.value = producto.precio;
-    el.hasta.value = producto.disponibleHasta;
+    // fecha en que realmente se dará de baja.
+    el.hasta.value = fechaDeBaja(producto);
     el.descripcion.value = producto.descripcion;
     el.categoria.value = producto.categoria;
     el.zona.value = producto.zona;
@@ -117,6 +124,12 @@ function iniciarFormulario(usuario, producto) {
     if (!datos.disponibleHasta || datos.disponibleHasta < fechaLocalISO()) {
       return [el.hasta, "La fecha límite no puede ser anterior a hoy"];
     }
+    if (datos.disponibleHasta > finCuatrimestre) {
+      return [
+        el.hasta,
+        `El anuncio no puede durar más allá del fin de cuatrimestre (${formatearFecha(finCuatrimestre)})`,
+      ];
+    }
     if (datos.descripcion.length < 10) {
       return [
         el.descripcion,
@@ -153,7 +166,10 @@ function iniciarFormulario(usuario, producto) {
       const estado = el.form.querySelector(
         'input[name="estado"]:checked',
       ).value;
-      if (!actualizarProducto(producto.id, { ...datos, estado })) {
+      const cambios = { ...datos, estado };
+      // Renovar un anuncio caducado lo pasa al cuatrimestre actual.
+      if (estaCaducado(producto)) cambios.fechaRenovacion = fechaLocalISO();
+      if (!actualizarProducto(producto.id, cambios)) {
         mostrarNotificacion(
           "No se pudo guardar: no queda espacio en el navegador",
           "error",

@@ -41,7 +41,7 @@ function anuncioHTML(producto) {
         <p>${escaparHTML(producto.zona)}</p>
         <p>Precio: ${formatearPrecio(producto.precio)}</p>
         <span class="estado-etiqueta estado-etiqueta--${estado.toLowerCase()}">${estado}</span>
-        ${estado === "Vendido" ? "" : `<p class="anuncio__fecha">${textoFecha} ${formatearFecha(producto.disponibleHasta)}</p>`}
+        ${estado === "Vendido" ? "" : `<p class="anuncio__fecha">${textoFecha} ${formatearFecha(fechaDeBaja(producto))}</p>`}
       </div>
       <div class="anuncio__acciones">${accionesHTML(producto, estado)}</div>
     </article>`;

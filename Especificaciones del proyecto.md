@@ -38,7 +38,7 @@ Filtrar en tiempo real los artículos por Categoría (muebles, electrónica, coc
 
 ### RF04- Gestión de estados y caducidad
 
-Marcar como “Disponible” o “Vendido” los productos publicados. Los anuncios se ocultan automáticamente una vez su fecha límite haya pasado y solamente pueden ser eliminados cuando el administrador pulse "Dar de baja".
+Marcar como “Disponible” o “Vendido” los productos publicados. Los anuncios se ocultan automáticamente cuando pasa su fecha límite o cuando termina el cuatrimestre en que se publicaron (30 de junio y 31 de diciembre), lo que ocurra primero, y solamente pueden ser eliminados cuando el administrador pulse "Dar de baja".
 
 ### RF05- Mensajería interna
 
@@ -194,5 +194,7 @@ La interfaz debe contar con una paleta de colores coherente, contrastes adecuado
 - **sh_catalogos.estados**: estados posibles de un anuncio (campo `estado`).
 - **sh_catalogos.dominiosPermitidos**: incluye `secondhome.es` para que la cuenta de administrador pase la validación de correo.
 - **sh_productos.titulo**: se escribe sin acento, igual que el resto de claves, para evitar errores al acceder a `producto.titulo` desde JavaScript.
+- **sh_productos.disponibleHasta**: fecha límite que elige el vendedor; no puede ser posterior al fin del cuatrimestre actual. El anuncio se da de baja en esta fecha o al terminar el cuatrimestre en que se publicó, lo que llegue primero.
+- **sh_productos.fechaRenovacion** (opcional): se guarda cuando el vendedor renueva un anuncio caducado. A partir de ese momento cuenta el cuatrimestre de la renovación y no el de `fechaCreacion`.
 - **sh_mensajes**: una conversación es el conjunto de mensajes con el mismo `productoId` y `compradorId`.
 - **sh_mensajes.leido**: indica si quien recibió el mensaje ya lo vio. Un mensaje nuevo se guarda con `false` y cambia a `true` cuando el receptor abre la conversación. Se usa para el contador de mensajes sin leer y el aviso "Leído" en el chat.
