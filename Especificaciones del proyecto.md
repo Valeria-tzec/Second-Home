@@ -38,7 +38,7 @@ Filtrar en tiempo real los artículos por Categoría (muebles, electrónica, coc
 
 ### RF04- Gestión de estados y caducidad
 
-Marcar como “Disponible” o “Vendido” y ocultar/eliminar automáticamente anuncios cuya fecha límite haya pasado.
+Marcar como “Disponible” o “Vendido” los productos publicados. Los anuncios se ocultan automáticamente una vez su fecha límite haya pasado y solamente pueden ser eliminados cuando el administrador pulse "Dar de baja".
 
 ### RF05- Mensajería interna
 
@@ -50,7 +50,7 @@ Permitir que el usuario con rol de Administrador visualice una vista global de c
 
 ### RF07- Búsqueda por texto libre
 
-Incorporar una barra de búsqueda en el catálogo que permita a los estudiantes encontrar productos introduciendo palabras clave coincidentes en el título o la descripción.
+Incorporar una barra de búsqueda en el catálogo que permita a los estudiantes encontrar productos introduciendo palabras clave coincidentes en el título, la categoría o la descripción.
 
 ### RF08- Ordenamiento del catálogo
 
