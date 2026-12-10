@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/catalogo.css" />
+  </head>
+  <body class="pagina-catalogo">
+    <main class="catalogo">
+      <div class="buscador" role="search">
+        <label for="buscar" class="solo-lector">Buscar anuncios</label>
+        <span class="buscador__icono" data-icono="buscar"></span>
+        <input
+          id="buscar"
+          type="search"
+          placeholder="Buscar muebles, cocina, electrónica…"
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          id="abrir-filtros"
+          class="buscador__filtros"
+          aria-controls="panel-filtros"
+          aria-expanded="false"
+        >
+          <span data-icono="filtros"></span>
+          <span class="solo-lector">Abrir filtros</span>
+          <span class="buscador__contador" id="contador-filtros" hidden></span>
+        </button>
+      </div>
+
+      <div class="chips catalogo__activos" id="filtros-activos" aria-label="Filtros aplicados"></div>
+
+      <div class="catalogo__cuerpo">
+        <form id="panel-filtros" class="filtros" aria-labelledby="titulo-filtros" novalidate>
+          <div class="filtros__cabecera">
+            <button type="button" id="cerrar-filtros" class="filtros__cerrar" aria-label="Cerrar filtros">
+              <span data-icono="cerrar"></span>
+            </button>
+            <h2 id="titulo-filtros">Filtros</h2>
+          </div>
+
+          <fieldset class="filtros__grupo">
+            <legend>Ubicación</legend>
+            <div class="chips" id="chips-zona"></div>
+          </fieldset>
+
+          <fieldset class="filtros__grupo">
+            <legend>Categoría</legend>
+            <div class="chips" id="chips-categoria"></div>
+          </fieldset>
+
+          <fieldset class="filtros__grupo">
+            <legend>Modalidad</legend>
+            <div class="chips" id="chips-modalidad"></div>
+          </fieldset>
+
+          <fieldset class="filtros__grupo">
+            <legend>Rango de precio</legend>
+            <label for="precio-max" class="filtros__precio">
+              Hasta <output id="precio-max-texto" for="precio-max">sin límite</output>
+            </label>
+            <input id="precio-max" class="filtros__rango" type="range" min="0" max="50" step="1" value="50" />
+            <div class="filtros__extremos" aria-hidden="true"><span>Gratis</span><span>€50+</span></div>
+          </fieldset>
+
+          <div class="filtros__acciones">
+            <button type="button" id="limpiar-filtros" class="boton boton--secundario">Limpiar filtros</button>
+            <button type="button" id="ver-resultados" class="boton boton--azul filtros__ver">Ver resultados</button>
+          </div>
+        </form>
+
+        <section class="resultados" aria-labelledby="titulo-resultados">
+          <div class="resultados__cabecera">
+            <h1 id="titulo-resultados" class="resultados__titulo">
+              Catálogo <span id="total-resultados" class="resultados__total" aria-live="polite"></span>
+            </h1>
+            <label class="resultados__orden">
+              <span>Ordenar por</span>
+              <select id="orden">
+                <option value="recientes">Más recientes</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="rejilla" class="rejilla"></div>
+
+          <div id="vacio" class="vacio" hidden>
+            <div class="vacio__icono" data-icono="sinResultados"></div>
+            <h2 id="vacio-titulo">No encontramos resultados</h2>
+            <p id="vacio-texto"></p>
+            <button type="button" id="vacio-limpiar" class="boton boton--principal">Limpiar filtros</button>
+            <button type="button" id="vacio-todo" class="boton boton--secundario">Ver todo el catálogo</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="fondo-filtros" class="filtros__fondo" hidden></div>
+    </main>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/catalogo.js"></script>
+  </body>
+</html>

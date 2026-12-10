@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Chat interno comprador-vendedor
+     mensajes.html                                   -> bandeja de conversaciones
+     mensajes.html?producto=prod_101                 -> chat del usuario activo (comprador) sobre ese producto
+     mensajes.html?producto=prod_101&comprador=usr_02 -> chat que abre el vendedor con ese comprador -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mensajes | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/chat.css" />
+  </head>
+  <body class="pagina-mensajes">
+    <main class="mensajes">
+      <!-- Columna 1: bandeja con todas las conversaciones -->
+      <section class="bandeja" aria-labelledby="titulo-bandeja">
+        <div class="bandeja__cabecera">
+          <h1 id="titulo-bandeja">Mensajes</h1>
+          <p id="total-conversaciones"></p>
+        </div>
+
+        <div class="bandeja__buscar" role="search">
+          <label for="buscar-conversacion" class="solo-lector"
+            >Buscar conversación</label
+          >
+          <span data-icono="buscar"></span>
+          <input
+            id="buscar-conversacion"
+            type="search"
+            placeholder="Buscar conversación"
+            autocomplete="off"
+          />
+        </div>
+
+        <div
+          class="chips bandeja__filtros"
+          id="filtro-rol"
+          role="group"
+          aria-label="Filtrar conversaciones"
+        >
+          <button
+            type="button"
+            class="chip"
+            data-rol="todos"
+            aria-pressed="true"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="chip"
+            data-rol="comprando"
+            aria-pressed="false"
+          >
+            Comprando
+          </button>
+          <button
+            type="button"
+            class="chip"
+            data-rol="vendiendo"
+            aria-pressed="false"
+          >
+            Vendiendo
+          </button>
+        </div>
+
+        <ul id="lista-conversaciones" class="bandeja__lista"></ul>
+
+        <div id="bandeja-vacia" class="vacio" hidden>
+          <div class="ilustracion-chat" aria-hidden="true">
+            <span class="ilustracion-chat__azul"><i></i><i></i><i></i></span>
+            <span class="ilustracion-chat__naranja"><i></i></span>
+          </div>
+          <h2 id="bandeja-vacia-titulo">Aún no tienes conversaciones</h2>
+          <p id="bandeja-vacia-texto">
+            Cuando escribas a un vendedor o alguien pregunte por tus anuncios,
+            los chats aparecerán aquí.
+          </p>
+          <a
+            id="bandeja-vacia-boton"
+            class="boton boton--principal"
+            href="index.html"
+            >Explorar el catálogo</a
+          >
+        </div>
+      </section>
+
+      <!-- Columna 2: la conversación abierta (la genera js/chat.js) -->
+      <section
+        id="conversacion"
+        class="conversacion"
+        aria-label="Conversación"
+      ></section>
+    </main>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chat.js"></script>
+  </body>
+</html>

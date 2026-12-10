@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mi perfil | SecondHome</title>
+    <link rel="icon" href="img/logo_fondoblanco.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/paginas/perfil.css" />
+  </head>
+  <body class="pagina-perfil">
+    <main class="perfil">
+      <section class="perfil__cabecera">
+        <h1 class="perfil__titulo">Mi perfil</h1>
+        <div id="perfil-avatar" class="perfil__avatar" aria-hidden="true"></div>
+        <p id="perfil-nombre" class="perfil__nombre"></p>
+        <p id="perfil-correo" class="perfil__correo"></p>
+      </section>
+
+      <dl class="perfil__datos">
+        <div>
+          <dt>Universidad</dt>
+          <dd id="dato-universidad"></dd>
+        </div>
+        <div>
+          <dt>Zona preferida</dt>
+          <dd id="dato-zona"></dd>
+        </div>
+        <div>
+          <dt>Intercambio</dt>
+          <dd id="dato-periodo"></dd>
+        </div>
+      </dl>
+
+      <nav class="perfil__menu" aria-label="Opciones del perfil">
+        <button type="button" id="boton-editar" class="perfil__opcion" aria-expanded="false" aria-controls="form-perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>
+          Editar perfil
+        </button>
+
+        <form id="form-perfil" class="perfil__formulario" novalidate hidden>
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" maxlength="60" />
+          </div>
+          <div class="campo">
+            <label for="universidad">Universidad</label>
+            <input id="universidad" type="text" maxlength="80" />
+          </div>
+          <div class="campo">
+            <label for="zona">Zona preferida</label>
+            <select id="zona"></select>
+          </div>
+          <div class="campo">
+            <label for="periodo">Periodo de intercambio</label>
+            <select id="periodo"></select>
+          </div>
+          <p id="error-perfil" class="perfil__error" role="alert"></p>
+          <div class="perfil__acciones">
+            <button type="button" id="cancelar-perfil" class="boton boton--secundario">Cancelar</button>
+            <button type="submit" class="boton boton--principal">Guardar</button>
+          </div>
+        </form>
+
+        <a href="mis-anuncios.html" class="perfil__opcion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+          Mis anuncios
+        </a>
+        <a href="mensajes.html" class="perfil__opcion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z" /></svg>
+          Mensajes
+        </a>
+        <button type="button" id="boton-salir" class="perfil__opcion perfil__opcion--salir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /></svg>
+          Cerrar sesión
+        </button>
+      </nav>
+    </main>
+
+    <script src="js/seedData.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/perfil.js"></script>
+  </body>
+</html>
