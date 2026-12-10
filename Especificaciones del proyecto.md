@@ -26,7 +26,7 @@
 
 ### RF01- Registro y acceso simulado
 
-Validar con expresiones regulares que el correo ingresado pertenezca a un dominio universitario permitido (.edu, .es de universidades) y permitir cambiar de usuario activo con un selector de demostración.
+Validar con expresiones regulares que el correo ingresado pertenezca a un dominio universitario permitido (.es de universidades) y permitir cambiar de usuario activo con un selector de demostración.
 
 ### RF02- Gestión de anuncios
 
