@@ -1,7 +1,11 @@
 function fechaEnDias(dias) {
   const f = new Date();
   f.setDate(f.getDate() + dias);
-  return f.toISOString().slice(0, 10);
+
+  //fecha local
+  const mes = String(f.getMonth() + 1).padStart(2, "0");
+  const dia = String(f.getDate()).padStart(2, "0");
+  return `${f.getFullYear()}-${mes}-${dia}`;
 }
 
 const CATALOGOS_SEMILLA = {

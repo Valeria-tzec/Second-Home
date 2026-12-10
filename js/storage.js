@@ -28,6 +28,18 @@ function guardar(clave, valor) {
   }
 }
 
+let contadorIds = 0;
+function generarId(prefijo) {
+  contadorIds = (contadorIds + 1) % 1296;
+  return (
+    prefijo +
+    "_" +
+    Date.now().toString(36) +
+    contadorIds.toString(36).padStart(2, "0") +
+    Math.random().toString(36).slice(2, 6)
+  );
+}
+
 function generarId(prefijo) {
   return (
     prefijo +
