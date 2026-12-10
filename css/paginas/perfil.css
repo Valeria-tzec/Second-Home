@@ -1,0 +1,171 @@
+body.pagina-perfil {
+  background: var(--fondo);
+}
+
+.perfil {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 1.5rem;
+}
+
+.perfil__cabecera {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 1.5rem 1rem 3.5rem;
+  background: var(--azul);
+  color: #fff;
+  text-align: center;
+}
+
+.perfil__titulo {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.perfil__avatar {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--azul);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.perfil__nombre {
+  margin: 0.5rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.perfil__correo {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.perfil__datos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: -2.25rem 1rem 1rem;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.perfil__datos dt {
+  font-size: 0.8rem;
+  color: var(--gris-texto);
+}
+
+.perfil__datos dd {
+  margin: 0.2rem 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.perfil__menu {
+  display: grid;
+  margin: 0 1rem;
+}
+
+.perfil__opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--gris-borde);
+  background: none;
+  color: var(--texto);
+  font-size: 1.05rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.perfil__opcion:hover {
+  color: var(--azul);
+}
+
+.perfil__opcion svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--azul);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.perfil__opcion--salir {
+  color: var(--error);
+}
+
+.perfil__opcion--salir svg {
+  stroke: var(--error);
+}
+
+.perfil__formulario {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--gris-borde);
+}
+
+.perfil__formulario .campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.perfil__formulario label {
+  font-weight: 700;
+}
+
+.perfil__formulario input,
+.perfil__formulario select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #cfcfd6;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.perfil__formulario input:focus,
+.perfil__formulario select:focus {
+  outline: none;
+  border-color: var(--azul);
+}
+
+.perfil__formulario [aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.perfil__error {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.perfil__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 700px) {
+  .perfil {
+    padding-top: 1.5rem;
+  }
+
+  .perfil__cabecera {
+    border-radius: 1.5rem;
+  }
+}
