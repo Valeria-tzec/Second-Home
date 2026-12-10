@@ -114,8 +114,7 @@ function actualizarProducto(id, cambios) {
   return guardarProductos(lista);
 }
 
-// Al borrar un anuncio también se borran sus conversaciones: así no quedan
-// mensajes que apunten a un producto que ya no existe (mockup 05).
+//cuando se borra el anuncio también la conversación que apunta a él
 function eliminarProducto(id) {
   const productosGuardados = guardarProductos(
     obtenerProductos().filter((producto) => producto.id !== id),
@@ -126,8 +125,6 @@ function eliminarProducto(id) {
   );
 }
 
-// Baja de todos los anuncios caducados de una vez (panel de administración).
-// Devuelve cuántos se eliminaron.
 function eliminarProductosCaducados() {
   const caducados = obtenerProductosCaducados().map((producto) => producto.id);
   if (caducados.length === 0) return 0;
@@ -142,8 +139,6 @@ function eliminarProductosCaducados() {
   return caducados.length;
 }
 
-// Elimina un usuario de prueba junto con sus anuncios y todas las
-// conversaciones en las que participaba. El administrador no se puede borrar.
 function eliminarUsuario(id) {
   const usuario = obtenerUsuarioPorId(id);
   if (!usuario || usuario.rol === "administrador") return false;
@@ -191,17 +186,37 @@ function fechaLocalISO(fecha = new Date()) {
   return `${anio}-${mes}-${dia}`;
 }
 
+/* ---------- Caducidad ----------*/
+
+// último día de cada cuatrimestre, se tomaron junio y diciembre
+const FINES_DE_CUATRIMESTRE = ["06-30", "12-31"];
+
+function finDeCuatrimestre(fechaISO = fechaLocalISO()) {
+  const anio = fechaISO.slice(0, 4);
+  const mesDia = fechaISO.slice(5);
+  const fin = FINES_DE_CUATRIMESTRE.find((finMesDia) => mesDia <= finMesDia);
+  return `${anio}-${fin}`;
+}
+
+function fechaDeBaja(producto) {
+  const publicado =
+    producto.fechaRenovacion || producto.fechaCreacion || fechaLocalISO();
+  const fin = finDeCuatrimestre(publicado);
+  if (!producto.disponibleHasta) return fin;
+  return producto.disponibleHasta < fin ? producto.disponibleHasta : fin;
+}
+
+function bajaPorFinDeCuatrimestre(producto) {
+  return fechaDeBaja(producto) !== producto.disponibleHasta;
+}
+
 function estaCaducado(producto) {
-  return (
-    Boolean(producto.disponibleHasta) &&
-    producto.disponibleHasta < fechaLocalISO()
-  );
+  return fechaDeBaja(producto) < fechaLocalISO();
 }
 
 function diasParaCaducar(producto) {
-  if (!producto.disponibleHasta) return null;
   const hoy = new Date(fechaLocalISO() + "T00:00:00");
-  const limite = new Date(producto.disponibleHasta + "T00:00:00");
+  const limite = new Date(fechaDeBaja(producto) + "T00:00:00");
   return Math.round((limite - hoy) / 86400000);
 }
 
@@ -217,8 +232,6 @@ function seVaPronto(producto) {
   );
 }
 
-// Estado que se le muestra al usuario. "Caducado" no se guarda en
-// LocalStorage: se calcula comparando la fecha límite con la fecha de hoy.
 function estadoVisible(producto) {
   if (producto.estado === "Vendido")
     return { clase: "vendido", texto: "Vendido" };
